@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Character } from '../types';
+import { t } from '../utils/translation';
 
 interface CharacterCardProps {
   character: Character;
@@ -38,7 +39,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
         
         {/* Character grade badge */}
         <div className="absolute top-2 right-2 px-2 py-1 rounded bg-jjk-dark/80 text-jjk-cyan border border-jjk-cyan/50 font-bebas">
-          Grade: {character.grade}
+          {t("grade")}: {character.grade}
         </div>
         
         {/* Character name banner */}
@@ -55,7 +56,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
           {/* Stats */}
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs text-jjk-light/70">Power</span>
+              <span className="text-xs text-jjk-light/70">{t("power")}</span>
               <span className="text-xs font-semibold text-jjk-cyan">{character.power}</span>
             </div>
             <div className="w-full bg-jjk-dark/50 rounded-full h-2">
@@ -63,7 +64,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             </div>
             
             <div className="flex justify-between items-center">
-              <span className="text-xs text-jjk-light/70">Defense</span>
+              <span className="text-xs text-jjk-light/70">{t("defense")}</span>
               <span className="text-xs font-semibold text-jjk-cyan">{character.defense}</span>
             </div>
             <div className="w-full bg-jjk-dark/50 rounded-full h-2">
@@ -71,7 +72,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             </div>
             
             <div className="flex justify-between items-center">
-              <span className="text-xs text-jjk-light/70">Speed</span>
+              <span className="text-xs text-jjk-light/70">{t("speed")}</span>
               <span className="text-xs font-semibold text-jjk-cyan">{character.speed}</span>
             </div>
             <div className="w-full bg-jjk-dark/50 rounded-full h-2">
@@ -81,7 +82,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
           
           {/* Abilities */}
           <div className="mt-4">
-            <h4 className="text-sm font-semibold text-jjk-purple mb-2">Abilities</h4>
+            <h4 className="text-sm font-semibold text-jjk-purple mb-2">{t("abilities")}</h4>
             <div className="flex flex-wrap gap-2">
               {character.abilities.map((ability, index) => (
                 <span key={index} className="text-xs bg-jjk-dark/50 px-2 py-1 rounded border border-jjk-purple/30">
@@ -101,7 +102,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
       {isWinner && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="bg-jjk-dark/80 backdrop-blur-sm px-8 py-4 rounded-lg border border-jjk-cyan shadow-[0_0_30px_rgba(59,245,255,0.6)] transform -rotate-12">
-            <h3 className="font-bebas text-3xl tracking-wider text-jjk-cyan">WINNER</h3>
+            <h3 className="font-bebas text-3xl tracking-wider text-jjk-cyan">{t("winner")}</h3>
           </div>
         </div>
       )}

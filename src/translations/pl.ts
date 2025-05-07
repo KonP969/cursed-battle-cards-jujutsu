@@ -44,5 +44,13 @@ export const translations = {
   concentrates: "W decydującym momencie {0} koncentruje swoją przeklętą energię...",
   unleashes: "{0} uwalnia potężne {1}!",
   unableWithstand: "{0} nie jest w stanie wytrzymać ataku!",
-  concludes: "Pojedynek kończy się zwycięstwem {0}!"
-};
+  concludes: "Pojedynek kończy się zwycięstwem {0}!",
+  
+  // Character Card
+  power: "Siła",
+  defense: "Obrona",
+  speed: "Szybkość",
+  abilities: "Zdolności",
+  grade: "Stopień",
+  winner: "ZWYCIĘZCA"
+}
