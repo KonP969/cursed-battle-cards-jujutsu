@@ -1,0 +1,99 @@
+
+[
+  {
+    "id": "1",
+    "name": "Yuji Itadori",
+    "alias": ["Sukuna's Vessel"],
+    "grade": "Special",
+    "abilities": ["Divergent Fist", "Black Flash", "Sukuna's Techniques"],
+    "imageUrl": "/characters/yuji-itadori.jpg",
+    "power": 85,
+    "defense": 75,
+    "speed": 80,
+    "bio": "A kind-hearted high school student who becomes the host of Sukuna, a powerful curse. He joined Jujutsu High to protect others and find all of Sukuna's fingers."
+  },
+  {
+    "id": "2",
+    "name": "Megumi Fushiguro",
+    "alias": ["Ten Shadows User"],
+    "grade": "2",
+    "abilities": ["Ten Shadows Technique", "Domain Expansion: Chimera Shadow Garden"],
+    "imageUrl": "/characters/megumi-fushiguro.jpg",
+    "power": 82,
+    "defense": 78,
+    "speed": 75,
+    "bio": "A serious and strong-willed sorcerer who can summon shikigami using his Ten Shadows Technique. He's the son of Toji Fushiguro and was adopted by Zenin clan."
+  },
+  {
+    "id": "3",
+    "name": "Nobara Kugisaki",
+    "alias": ["Hammer and Nail User"],
+    "grade": "3",
+    "abilities": ["Straw Doll Technique", "Resonance", "Hairpin"],
+    "imageUrl": "/characters/nobara-kugisaki.jpg",
+    "power": 78,
+    "defense": 65,
+    "speed": 70,
+    "bio": "A confident jujutsu sorcerer from the countryside. She uses the Straw Doll Technique, which allows her to attack enemies from a distance using nails and a hammer."
+  },
+  {
+    "id": "4",
+    "name": "Satoru Gojo",
+    "alias": ["The Strongest Sorcerer", "Limitless User"],
+    "grade": "Special",
+    "abilities": ["Limitless", "Six Eyes", "Domain Expansion: Infinite Void", "Hollow Purple"],
+    "imageUrl": "/characters/satoru-gojo.jpg",
+    "power": 100,
+    "defense": 100,
+    "speed": 100,
+    "bio": "The most powerful jujutsu sorcerer alive, Gojo possesses the rare combination of the Limitless Cursed Technique and the Six Eyes. He teaches at Tokyo Jujutsu High."
+  },
+  {
+    "id": "5",
+    "name": "Sukuna",
+    "alias": ["King of Curses", "The Disgraced One"],
+    "grade": "Special",
+    "abilities": ["Dismantle", "Cleave", "Fire Arrow", "Domain Expansion: Malevolent Shrine"],
+    "imageUrl": "/characters/sukuna.jpg",
+    "power": 98,
+    "defense": 95,
+    "speed": 95,
+    "bio": "A legendary cursed spirit known as the King of Curses. After death, his fingers became cursed objects, and consuming one causes him to possess Yuji Itadori's body."
+  },
+  {
+    "id": "6",
+    "name": "Maki Zenin",
+    "alias": ["Heavenly Restriction"],
+    "grade": "3",
+    "abilities": ["Weapon Mastery", "Enhanced Physical Prowess", "Cursed Tool Utilization"],
+    "imageUrl": "/characters/maki-zenin.jpg",
+    "power": 75,
+    "defense": 82,
+    "speed": 85,
+    "bio": "Born with a Heavenly Restriction that gives her superhuman physical abilities in exchange for having no cursed energy. She's an expert in cursed weapons combat."
+  },
+  {
+    "id": "7",
+    "name": "Toge Inumaki",
+    "alias": ["Cursed Speech User"],
+    "grade": "3",
+    "abilities": ["Cursed Speech"],
+    "imageUrl": "/characters/toge-inumaki.jpg",
+    "power": 70,
+    "defense": 65,
+    "speed": 75,
+    "bio": "A jujutsu sorcerer who rarely speaks because his words are imbued with cursed energy. He uses phrases related to food ingredients to cast his techniques."
+  },
+  {
+    "id": "8",
+    "name": "Panda",
+    "alias": ["Abrupt Mutated Cursed Corpse"],
+    "grade": "3",
+    "abilities": ["Core Switching", "Gorilla Mode", "Trident Mode"],
+    "imageUrl": "/characters/panda.jpg",
+    "power": 79,
+    "defense": 85,
+    "speed": 70,
+    "bio": "Not actually a panda but an Abrupt Mutated Cursed Corpse created by Principal Yaga. He has three cores that allow him to switch between different forms."
+  }
+]

@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -24,6 +25,13 @@ export default {
 				ring: 'hsl(var(--ring))',
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
+				jjk: {
+					bg: '#0e0e12',
+					cyan: '#3bf5ff',
+					purple: '#c77dff',
+					dark: '#1A1F2C',
+					light: '#f5f5f7',
+				},
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
 					foreground: 'hsl(var(--primary-foreground))'
@@ -84,11 +92,35 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				'flip': {
+					'0%, 100%': { transform: 'rotateY(0deg)' },
+					'50%': { transform: 'rotateY(180deg)' }
+				},
+				'shake': {
+					'0%, 100%': { transform: 'translateX(0)' },
+					'10%, 30%, 50%, 70%, 90%': { transform: 'translateX(-10px)' },
+					'20%, 40%, 60%, 80%': { transform: 'translateX(10px)' }
+				},
+				'pulse-glow': {
+					'0%, 100%': { boxShadow: '0 0 15px 5px rgba(59, 245, 255, 0.6), 0 0 30px 15px rgba(199, 125, 255, 0.4)' },
+					'50%': { boxShadow: '0 0 25px 10px rgba(59, 245, 255, 0.8), 0 0 40px 25px rgba(199, 125, 255, 0.6)' }
+				},
+				'float': {
+					'0%, 100%': { transform: 'translateY(0)' },
+					'50%': { transform: 'translateY(-10px)' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'flip': 'flip 1s ease-in-out',
+				'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+				'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+				'float': 'float 6s ease-in-out infinite'
+			},
+			backgroundImage: {
+				'gradient-jjk': 'linear-gradient(135deg, rgba(59, 245, 255, 0.2), rgba(199, 125, 255, 0.2))',
 			}
 		}
 	},
