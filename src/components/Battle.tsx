@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
-import { Button } from '@/components/ui/button';
+import { t } from "../utils/translation";
 
 const Battle = () => {
   const { 
@@ -63,7 +63,7 @@ const Battle = () => {
     <div className="w-full max-w-5xl mx-auto p-4">
       {/* Battle header */}
       <h2 className="font-bebas text-4xl md:text-6xl tracking-wider text-center text-jjk-cyan mb-8">
-        {battleResult ? 'Battle Results' : 'Jujutsu Showdown'}
+        {battleResult ? t("battleResults") : t("jujutsuShowdown")}
       </h2>
       
       {/* Battle arena */}
@@ -86,7 +86,7 @@ const Battle = () => {
           </div>
           
           <div className="w-20 h-20 flex items-center justify-center">
-            <div className="font-bebas text-4xl text-jjk-purple">VS</div>
+            <div className="font-bebas text-4xl text-jjk-purple">{t("vs")}</div>
           </div>
           
           <div className={`w-full md:w-2/5 transition-all duration-500 ${battleResult && battleResult.winner.id !== selectedCharB.id ? 'opacity-70 scale-90' : ''}`}>
@@ -100,7 +100,7 @@ const Battle = () => {
         {/* Battle log */}
         {showLog && battleResult && (
           <div className="glass-card p-6 rounded-lg mb-8 max-h-60 overflow-y-auto">
-            <h3 className="font-bebas text-2xl text-jjk-purple mb-4">Battle Log</h3>
+            <h3 className="font-bebas text-2xl text-jjk-purple mb-4">{t("battleLog")}</h3>
             <div className="space-y-2">
               {battleResult.log.slice(0, currentLogIndex + 1).map((entry, index) => (
                 <p 
@@ -122,21 +122,21 @@ const Battle = () => {
               disabled={battleInProgress}
               className="jjk-btn"
             >
-              {battleInProgress ? 'Battle in progress...' : 'Begin Battle'}
+              {battleInProgress ? t("battleInProgress") : t("beginBattle")}
             </button>
           ) : (
             <div className="flex flex-wrap justify-center gap-4">
               <button onClick={resetBattle} className="jjk-btn">
-                New Battle
+                {t("newBattle")}
               </button>
               <button 
                 onClick={() => {
                   // In a real app, implement sharing functionality
-                  alert('Share functionality would be implemented here.');
+                  alert('Funkcja udostępniania zostałaby tutaj zaimplementowana.');
                 }} 
                 className="jjk-btn-alt"
               >
-                Share Result
+                {t("shareResult")}
               </button>
             </div>
           )}

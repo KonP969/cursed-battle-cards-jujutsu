@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
+import { t } from "../utils/translation";
 
 const CharacterSelection = () => {
   const { 
@@ -25,10 +26,10 @@ const CharacterSelection = () => {
     <div className="w-full max-w-5xl mx-auto p-4">
       <div className="mb-8 text-center">
         <h2 className="font-bebas text-4xl md:text-6xl tracking-wider text-jjk-cyan">
-          Select Your Fighters
+          {t("selectFighters")}
         </h2>
         <p className="text-jjk-light/70 mt-2">
-          Choose two jujutsu sorcerers to battle or let fate decide
+          {t("selectFightersDescription")}
         </p>
       </div>
       
@@ -36,12 +37,12 @@ const CharacterSelection = () => {
         {/* Character A selection */}
         <div className="w-full md:w-1/3">
           <div className="mb-4">
-            <h3 className="font-bebas text-xl text-jjk-purple mb-2">First Fighter</h3>
+            <h3 className="font-bebas text-xl text-jjk-purple mb-2">{t("firstFighter")}</h3>
             <button 
               onClick={() => handleClickRandomCard('A')}
               className="jjk-btn w-full"
             >
-              {selectedCharA ? 'Select Another Random' : 'Draw Random Card'}
+              {selectedCharA ? t("selectAnotherRandom") : t("drawRandomCard")}
             </button>
           </div>
           {selectedCharA && <CharacterCard character={selectedCharA} />}
@@ -50,12 +51,12 @@ const CharacterSelection = () => {
         {/* Character B selection */}
         <div className="w-full md:w-1/3">
           <div className="mb-4">
-            <h3 className="font-bebas text-xl text-jjk-purple mb-2">Second Fighter</h3>
+            <h3 className="font-bebas text-xl text-jjk-purple mb-2">{t("secondFighter")}</h3>
             <button 
               onClick={() => handleClickRandomCard('B')}
               className="jjk-btn w-full"
             >
-              {selectedCharB ? 'Select Another Random' : 'Draw Random Card'}
+              {selectedCharB ? t("selectAnotherRandom") : t("drawRandomCard")}
             </button>
           </div>
           {selectedCharB && <CharacterCard character={selectedCharB} />}
@@ -65,7 +66,7 @@ const CharacterSelection = () => {
       {/* Character browse section */}
       {characters.length > 0 && (
         <div className="mt-12">
-          <h3 className="font-bebas text-2xl text-jjk-cyan mb-4">Browse Characters</h3>
+          <h3 className="font-bebas text-2xl text-jjk-cyan mb-4">{t("browseCharacters")}</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {characters.map((character) => (
               <div key={character.id} className="relative">
@@ -75,13 +76,13 @@ const CharacterSelection = () => {
                     onClick={() => selectCharacter(character, 'A')}
                     className="px-3 py-1 bg-jjk-cyan/20 hover:bg-jjk-cyan/40 border border-jjk-cyan text-jjk-cyan rounded text-sm"
                   >
-                    Select as First
+                    {t("selectAsFirst")}
                   </button>
                   <button 
                     onClick={() => selectCharacter(character, 'B')}
                     className="px-3 py-1 bg-jjk-purple/20 hover:bg-jjk-purple/40 border border-jjk-purple text-jjk-purple rounded text-sm"
                   >
-                    Select as Second
+                    {t("selectAsSecond")}
                   </button>
                 </div>
                 <CharacterCard character={character} showStats={false} />

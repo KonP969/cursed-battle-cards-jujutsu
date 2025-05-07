@@ -1,5 +1,6 @@
 
 import { BattleCalculation, Character } from "../types";
+import { formatMessage } from "./translation";
 
 export const calculateBattleResult = (
   charA: Character,
@@ -38,7 +39,7 @@ export const generateBattleLog = (
   const log: string[] = [];
   
   // Introduction
-  log.push(`Battle begins between ${charA.name} and ${charB.name}!`);
+  log.push(formatMessage("battleBegins", charA.name, charB.name));
   
   // Random ability usage (2-4 exchanges)
   const exchanges = 2 + Math.floor(Math.random() * 3);
@@ -57,14 +58,14 @@ export const generateBattleLog = (
       
       const effectiveness = Math.random();
       if (effectiveness > 0.7) {
-        log.push(`${fighter.char.name} launches a devastating ${ability}!`);
-        log.push(`${opponent.name} takes significant damage!`);
+        log.push(formatMessage("launchesDev", fighter.char.name, ability));
+        log.push(formatMessage("takesDamage", opponent.name));
       } else if (effectiveness > 0.3) {
-        log.push(`${fighter.char.name} uses ${ability}.`);
-        log.push(`${opponent.name} partially blocks the attack.`);
+        log.push(formatMessage("uses", fighter.char.name, ability));
+        log.push(formatMessage("partiallyBlocks", opponent.name));
       } else {
-        log.push(`${fighter.char.name} attempts to use ${ability} but fails to land effectively.`);
-        log.push(`${opponent.name} evades the attack!`);
+        log.push(formatMessage("attemptsUse", fighter.char.name, ability));
+        log.push(formatMessage("evades", opponent.name));
       }
     }
   }
@@ -74,10 +75,10 @@ export const generateBattleLog = (
   const loser = scoreA > scoreB ? charB : charA;
   const winningMove = getRandomElement(winner.abilities) || "final attack";
   
-  log.push(`In a decisive moment, ${winner.name} concentrates their cursed energy...`);
-  log.push(`${winner.name} unleashes a powerful ${winningMove}!`);
-  log.push(`${loser.name} is unable to withstand the attack!`);
-  log.push(`The battle concludes with ${winner.name}'s victory!`);
+  log.push(formatMessage("concentrates", winner.name));
+  log.push(formatMessage("unleashes", winner.name, winningMove));
+  log.push(formatMessage("unableWithstand", loser.name));
+  log.push(formatMessage("concludes", winner.name));
   
   return log;
 };

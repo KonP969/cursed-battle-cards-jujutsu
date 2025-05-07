@@ -4,6 +4,7 @@ import { useBattleStore } from "../store/battleStore";
 import CharacterSelection from "../components/CharacterSelection";
 import Battle from "../components/Battle";
 import { useToast } from "@/components/ui/use-toast";
+import { t } from "../utils/translation";
 
 const Index = () => {
   const { toast } = useToast();
@@ -13,8 +14,8 @@ const Index = () => {
   useEffect(() => {
     // Show welcome toast
     toast({
-      title: "Welcome to Cursed Battle Cards",
-      description: "Select your fighters and start your jujutsu duel!",
+      title: t("welcome"),
+      description: t("welcomeDescription"),
       duration: 5000,
     });
   }, [toast]);
@@ -32,14 +33,14 @@ const Index = () => {
           <header className="max-w-6xl mx-auto pt-4 pb-8">
             <div className="flex justify-between items-center">
               <h1 className="font-bebas text-3xl md:text-4xl text-jjk-cyan tracking-wider">
-                CURSED BATTLE <span className="text-jjk-purple">CARDS</span>
+                {t("appTitle")}
               </h1>
               {showBattle && (
                 <button 
                   onClick={resetBattle}
                   className="text-sm text-jjk-cyan/70 hover:text-jjk-cyan underline"
                 >
-                  Back to Selection
+                  {t("backToSelection")}
                 </button>
               )}
             </div>
@@ -53,7 +54,7 @@ const Index = () => {
           {/* Footer */}
           <footer className="max-w-6xl mx-auto mt-16 pt-6 border-t border-jjk-dark">
             <p className="text-xs text-center text-jjk-light/50">
-              Based on Jujutsu Kaisen by Gege Akutami. This is a fan project.
+              {t("madeWith")}
             </p>
           </footer>
         </>
@@ -68,17 +69,16 @@ const IntroScreen = ({ onStart }: { onStart: () => void }) => {
     <div className="h-screen flex flex-col items-center justify-center px-4">
       <div className="glass-card max-w-md p-8 rounded-lg text-center">
         <h1 className="font-bebas text-5xl md:text-6xl text-jjk-cyan mb-4 tracking-wider animate-pulse">
-          CURSED BATTLE <span className="text-jjk-purple">CARDS</span>
+          {t("appTitle")}
         </h1>
         <p className="text-jjk-light/80 mb-8">
-          Enter the world of Jujutsu sorcerers and cursed spirits. 
-          Select your fighters and unleash their cursed techniques in epic battles.
+          {t("introDescription")}
         </p>
         <button 
           onClick={onStart} 
           className="jjk-btn animate-float"
         >
-          Draw First Card
+          {t("drawFirstCard")}
         </button>
       </div>
       
