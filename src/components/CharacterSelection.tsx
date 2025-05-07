@@ -1,8 +1,8 @@
-
 import React, { useEffect } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
 import { t } from "../utils/translation";
+import { preloadCharacterImages } from '../utils/imageUtils';
 
 const CharacterSelection = () => {
   const { 
@@ -17,6 +17,14 @@ const CharacterSelection = () => {
   useEffect(() => {
     loadCharacters();
   }, [loadCharacters]);
+  
+  // Preload character images when characters are loaded
+  useEffect(() => {
+    if (characters.length > 0) {
+      // Preload all character images for better UX
+      preloadCharacterImages(characters.map(char => char.name));
+    }
+  }, [characters]);
   
   const handleClickRandomCard = (slot: 'A' | 'B') => {
     selectRandomCharacter(slot);

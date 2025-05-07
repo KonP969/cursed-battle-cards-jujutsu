@@ -2,6 +2,7 @@
 import React from 'react';
 import { Character } from '../types';
 import { t } from '../utils/translation';
+import { getCharacterImageUrl } from '../utils/imageUtils';
 
 interface CharacterCardProps {
   character: Character;
@@ -18,16 +19,19 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   showStats = true,
   isWinner = false
 }) => {
+  // Get a dynamic image URL based on the character's name
+  const imageUrl = getCharacterImageUrl(character.name);
+
   return (
     <div 
       onClick={onClick} 
       className={`glass-card rounded-lg overflow-hidden w-full max-w-sm cursor-pointer transform transition-all duration-500 ${flipped ? 'rotate-y-180' : ''} ${isWinner ? 'animate-pulse-glow z-10' : ''}`}
     >
       <div className="relative aspect-[3/4] overflow-hidden">
-        {/* Placeholder image if character image is not available */}
+        {/* Character image with fallback to placeholder */}
         <div className="absolute inset-0 bg-gradient-to-b from-jjk-purple/20 to-jjk-cyan/20">
           <img 
-            src={character.imageUrl || "/placeholder.svg"} 
+            src={imageUrl}
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
@@ -51,6 +55,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
         </div>
       </div>
       
+      {/* Stats and other information */}
       {showStats && (
         <div className="p-4 space-y-3">
           {/* Stats */}
@@ -99,6 +104,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
         </div>
       )}
       
+      {/* Winner indicator */}
       {isWinner && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="bg-jjk-dark/80 backdrop-blur-sm px-8 py-4 rounded-lg border border-jjk-cyan shadow-[0_0_30px_rgba(59,245,255,0.6)] transform -rotate-12">
