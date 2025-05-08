@@ -7,15 +7,15 @@
  */
 const characterImageMap: Record<string, string> = {
   // Główni bohaterowie
-  "Yuji Itadori": "photo-1470813740244-df37b8c1edcb", // Niebieska gwieździsta noc
-  "Megumi Fushiguro": "photo-1581090464777-f3220bbe1b8b", // Osoba trzymająca niebieską żarówkę
-  "Nobara Kugisaki": "photo-1500673922987-e212871fec22", // Zbiornik wodny otoczony drzewami
-  "Satoru Gojo": "photo-1526374965328-7f61d4dc18c5", // Kadr z filmu Matrix
-  "Sukuna": "photo-1518877593221-1f28583780b4", // Wieloryb wyskakujący z morza
+  "Yuji Itadori": "photo-1618160702438-9b02ab6515c9", // Dark, mystical fruit image
+  "Megumi Fushiguro": "photo-1535268647677-300dbf3d78d1", // Grey tabby kitten (for shadow animals)
+  "Nobara Kugisaki": "photo-1452960962994-acf4fd70b632", // Grayscale image with interesting texture
+  "Satoru Gojo": "photo-1466721591366-2d5fba72006d", // Antelope and zebra (strength and uniqueness)
+  "Sukuna": "photo-1721322800607-8c38375eef04", // Modern, stylish interior (power and sophistication)
   // Dodatkowe postacie
-  "Maki Zenin": "photo-1470813740244-df37b8c1edcb",
-  "Toge Inumaki": "photo-1581090464777-f3220bbe1b8b",
-  "Panda": "photo-1518877593221-1f28583780b4"
+  "Maki Zenin": "photo-1466721591366-2d5fba72006d", 
+  "Toge Inumaki": "photo-1535268647677-300dbf3d78d1",
+  "Panda": "photo-1452960962994-acf4fd70b632"
 };
 
 /**
