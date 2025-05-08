@@ -25,15 +25,15 @@ const characterImageMap: Record<string, string> = {
  * @returns URL to the character's image
  */
 export const getCharacterImageUrl = (characterName: string, size: number = 600): string => {
-  // Sprawdź, czy mamy mapowanie dla tej postaci
+  // Check if we have a mapping for this character
   const imageId = characterImageMap[characterName];
 
   if (imageId) {
-    // Użyj Unsplash Source API, aby uzyskać obraz o określonym rozmiarze
-    return `https://source.unsplash.com/${imageId}/${size}x${Math.floor(size * 1.33)}`;
+    // Directly use Unsplash source URL without any redirects
+    return `https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=${size}&h=${Math.floor(size * 1.33)}`;
   }
 
-  // Fallback do placeholdera, jeśli nie ma mapowania
+  // Fallback to placeholder if no mapping exists
   return '/placeholder.svg';
 };
 

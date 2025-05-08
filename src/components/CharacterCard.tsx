@@ -21,6 +21,8 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
 }) => {
   // Get a dynamic image URL based on the character's name
   const imageUrl = getCharacterImageUrl(character.name);
+  
+  console.log(`Character: ${character.name}, Image URL: ${imageUrl}`);
 
   return (
     <div 
@@ -35,6 +37,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
+              console.error(`Error loading image for ${character.name}`);
               const target = e.target as HTMLImageElement;
               target.src = "/placeholder.svg";
             }}
