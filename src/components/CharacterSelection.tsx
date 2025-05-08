@@ -1,8 +1,9 @@
+
 import React, { useEffect } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
 import { t } from "../utils/translation";
-import { preloadCharacterImages } from '../utils/imageUtils';
+import { preloadCharacterImages, prefetchApiImages } from '../utils/imageUtils';
 
 const CharacterSelection = () => {
   const { 
@@ -21,8 +22,13 @@ const CharacterSelection = () => {
   // Preload character images when characters are loaded
   useEffect(() => {
     if (characters.length > 0) {
-      // Preload all character images for better UX
+      // Basic preload for immediate display
       preloadCharacterImages(characters.map(char => char.name));
+      
+      // More thorough prefetch from API
+      prefetchApiImages().catch(error => {
+        console.error("Failed to prefetch API images:", error);
+      });
     }
   }, [characters]);
   
@@ -104,3 +110,4 @@ const CharacterSelection = () => {
 };
 
 export default CharacterSelection;
+

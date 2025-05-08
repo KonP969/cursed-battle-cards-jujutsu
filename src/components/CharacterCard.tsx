@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Character } from '../types';
 import { t } from '../utils/translation';
 import { getCharacterImageUrl } from '../utils/imageUtils';
@@ -19,6 +19,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   showStats = true,
   isWinner = false
 }) => {
+  const [imageError, setImageError] = useState(false);
   // Get a dynamic image URL based on the character's name
   const imageUrl = getCharacterImageUrl(character.name);
   
@@ -33,11 +34,12 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
         {/* Character image with fallback to placeholder */}
         <div className="absolute inset-0 bg-gradient-to-b from-jjk-purple/20 to-jjk-cyan/20">
           <img 
-            src={imageUrl}
+            src={imageError ? "/placeholder.svg" : imageUrl}
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
               console.error(`Error loading image for ${character.name}`);
+              setImageError(true);
               const target = e.target as HTMLImageElement;
               target.src = "/placeholder.svg";
             }}
@@ -120,3 +122,4 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
 };
 
 export default CharacterCard;
+
