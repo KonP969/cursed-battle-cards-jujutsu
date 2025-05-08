@@ -1,4 +1,3 @@
-
 // Utility functions for handling character images
 
 /**
@@ -6,10 +5,10 @@
  * This mapping helps us fetch the correct character images from the API
  */
 const characterApiMap: Record<string, string> = {
-  // Main characters with approximate mappings to Jikan API
-  "Yuji Itadori": "164471", // Yuji Itadori 
+  // Main characters with correct mappings to Jikan API
+  "Yuji Itadori": "163845", // Yuji Itadori 
   "Megumi Fushiguro": "163847", // Megumi Fushiguro
-  "Nobara Kugisaki": "164470", // Nobara Kugisaki
+  "Nobara Kugisaki": "163846", // Nobara Kugisaki
   "Satoru Gojo": "164468", // Gojo Satoru
   "Sukuna": "164472", // Ryomen Sukuna
   // Additional characters
@@ -51,6 +50,7 @@ export const getCharacterImageUrl = (characterName: string, size: number = 600):
   if (characterId) {
     // Return the Jikan API URL for the character's image
     const apiImageUrl = `https://cdn.myanimelist.net/images/characters/${characterId}.jpg`;
+    console.log(`Using API image for ${characterName}: ${apiImageUrl}`);
     imageCache[characterName] = apiImageUrl;
     return apiImageUrl;
   }
@@ -126,4 +126,3 @@ export const prefetchApiImages = async (): Promise<void> => {
     await new Promise(resolve => setTimeout(resolve, 500));
   }
 };
-

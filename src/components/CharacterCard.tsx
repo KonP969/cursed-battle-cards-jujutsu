@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Character } from '../types';
 import { t } from '../utils/translation';
@@ -23,7 +22,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   // Get a dynamic image URL based on the character's name
   const imageUrl = getCharacterImageUrl(character.name);
   
-  console.log(`Character: ${character.name}, Image URL: ${imageUrl}`);
+  console.log(`Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
 
   return (
     <div 
@@ -38,7 +37,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
-              console.error(`Error loading image for ${character.name}`);
+              console.error(`Error loading image for ${character.name}: ${imageUrl}`);
               setImageError(true);
               const target = e.target as HTMLImageElement;
               target.src = "/placeholder.svg";
@@ -122,4 +121,3 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
 };
 
 export default CharacterCard;
-
