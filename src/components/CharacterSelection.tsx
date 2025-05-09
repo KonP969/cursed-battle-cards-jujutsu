@@ -1,4 +1,3 @@
-
 import React, { useEffect } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
@@ -22,10 +21,13 @@ const CharacterSelection = () => {
   // Preload character images when characters are loaded
   useEffect(() => {
     if (characters.length > 0) {
+      // Clear any cached images to ensure correct mapping
+      localStorage.removeItem('character_image_cache');
+      
       // Basic preload for immediate display
       preloadCharacterImages(characters.map(char => char.name));
       
-      // More thorough prefetch from API
+      // More thorough prefetch from API with correct character IDs
       prefetchApiImages().catch(error => {
         console.error("Failed to prefetch API images:", error);
       });
@@ -110,4 +112,3 @@ const CharacterSelection = () => {
 };
 
 export default CharacterSelection;
-

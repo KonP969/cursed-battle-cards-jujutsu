@@ -8,14 +8,14 @@
 const characterApiMap: Record<string, number> = {
   // Main characters with correct mappings to Jikan API
   "Yuji Itadori": 163847, // Yuji Itadori from Jujutsu Kaisen
-  "Megumi Fushiguro": 163847, // Megumi Fushiguro
+  "Megumi Fushiguro": 164471, // Megumi Fushiguro
   "Nobara Kugisaki": 164472, // Nobara Kugisaki
   "Satoru Gojo": 164468, // Gojo Satoru
-  "Sukuna": 164472, // Ryomen Sukuna
+  "Sukuna": 164467, // Ryomen Sukuna
   // Additional characters
-  "Maki Zenin": 163848,
-  "Toge Inumaki": 163849,
-  "Panda": 163851
+  "Maki Zenin": 164477, // Maki Zenin
+  "Toge Inumaki": 164475, // Toge Inumaki
+  "Panda": 164476 // Panda
 };
 
 // Fallback to Unsplash images if API fails
@@ -50,7 +50,6 @@ export const getCharacterImageUrl = (characterName: string, size: number = 600):
 
   if (characterId) {
     // Use the correct Jikan API image URL format with the ID
-    // The actual format needs the full path with subfolder numbers
     // We'll rely on the fetchCharacterImage to get the exact URL
     // For now, return a properly formatted placeholder URL
     const apiImagePlaceholder = `/api-character-${characterId}.jpg`;

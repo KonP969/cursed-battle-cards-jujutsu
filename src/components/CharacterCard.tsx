@@ -25,13 +25,20 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   useEffect(() => {
     const checkForBetterImage = async () => {
       try {
+        // Force refresh the image
+        const freshImageUrl = getCharacterImageUrl(character.name);
+        if (freshImageUrl !== imageUrl) {
+          console.log(`Updating image for ${character.name}: ${freshImageUrl}`);
+          setImageUrl(freshImageUrl);
+        }
+        
         // Try to get character ID from mapping
         const characterIdMatch = imageUrl.match(/api-character-(\d+)\.jpg$/);
         if (characterIdMatch && characterIdMatch[1]) {
           const id = characterIdMatch[1];
           const betterUrl = await fetchCharacterImage(id);
           if (betterUrl && betterUrl !== imageUrl) {
-            console.log(`Updating image for ${character.name}: ${betterUrl}`);
+            console.log(`Updating image for ${character.name} with API result: ${betterUrl}`);
             setImageUrl(betterUrl);
           }
         }
