@@ -1,20 +1,21 @@
+
 // Utility functions for handling character images
 
 /**
  * Map of character names to their corresponding IDs in Jikan API
  * This mapping helps us fetch the correct character images from the API
  */
-const characterApiMap: Record<string, string> = {
+const characterApiMap: Record<string, number> = {
   // Main characters with correct mappings to Jikan API
-  "Yuji Itadori": "163845", // Yuji Itadori 
-  "Megumi Fushiguro": "163847", // Megumi Fushiguro
-  "Nobara Kugisaki": "163846", // Nobara Kugisaki
-  "Satoru Gojo": "164468", // Gojo Satoru
-  "Sukuna": "164472", // Ryomen Sukuna
+  "Yuji Itadori": 163847, // Yuji Itadori from Jujutsu Kaisen
+  "Megumi Fushiguro": 163847, // Megumi Fushiguro
+  "Nobara Kugisaki": 164472, // Nobara Kugisaki
+  "Satoru Gojo": 164468, // Gojo Satoru
+  "Sukuna": 164472, // Ryomen Sukuna
   // Additional characters
-  "Maki Zenin": "163848",
-  "Toge Inumaki": "163849",
-  "Panda": "163851"
+  "Maki Zenin": 163848,
+  "Toge Inumaki": 163849,
+  "Panda": 163851
 };
 
 // Fallback to Unsplash images if API fails
@@ -48,17 +49,36 @@ export const getCharacterImageUrl = (characterName: string, size: number = 600):
   const characterId = characterApiMap[characterName];
 
   if (characterId) {
-    // Return the Jikan API URL for the character's image
-    const apiImageUrl = `https://cdn.myanimelist.net/images/characters/${characterId}.jpg`;
-    console.log(`Using API image for ${characterName}: ${apiImageUrl}`);
-    imageCache[characterName] = apiImageUrl;
-    return apiImageUrl;
+    // Use the correct Jikan API image URL format with the ID
+    // The actual format needs the full path with subfolder numbers
+    // We'll rely on the fetchCharacterImage to get the exact URL
+    // For now, return a properly formatted placeholder URL
+    const apiImagePlaceholder = `/api-character-${characterId}.jpg`;
+    
+    // Start fetching the real URL in the background
+    fetchCharacterImage(characterId.toString()).then(url => {
+      if (url) {
+        console.log(`Updated cache for ${characterName}: ${url}`);
+        imageCache[characterName] = url;
+      }
+    }).catch(err => console.error(`Failed to fetch image for ${characterName}:`, err));
+    
+    // Return the cached URL if available, otherwise fallback
+    return imageCache[characterName] || fallbackToUnsplash(characterName, size);
   }
 
+  return fallbackToUnsplash(characterName, size);
+};
+
+/**
+ * Helper function to get Unsplash fallback image
+ */
+const fallbackToUnsplash = (characterName: string, size: number): string => {
   // Fallback to Unsplash if no API mapping exists
   const unsplashId = fallbackImageMap[characterName];
   if (unsplashId) {
     const unsplashUrl = `https://images.unsplash.com/${unsplashId}?auto=format&fit=crop&w=${size}&h=${Math.floor(size * 1.33)}`;
+    console.log(`Using Unsplash fallback for ${characterName}: ${unsplashUrl}`);
     imageCache[characterName] = unsplashUrl;
     return unsplashUrl;
   }
@@ -95,7 +115,7 @@ export const fetchCharacterImage = async (characterId: string): Promise<string |
     const data = await response.json();
     
     if (data && data.data && data.data.images && data.data.images.jpg && data.data.images.jpg.image_url) {
-      // Update the cache
+      // Return the actual image URL from the API response
       return data.data.images.jpg.image_url;
     }
     
@@ -113,7 +133,7 @@ export const fetchCharacterImage = async (characterId: string): Promise<string |
 export const prefetchApiImages = async (): Promise<void> => {
   for (const [name, id] of Object.entries(characterApiMap)) {
     try {
-      const imageUrl = await fetchCharacterImage(id);
+      const imageUrl = await fetchCharacterImage(id.toString());
       if (imageUrl) {
         imageCache[name] = imageUrl;
         console.log(`Prefetched image for ${name}: ${imageUrl}`);

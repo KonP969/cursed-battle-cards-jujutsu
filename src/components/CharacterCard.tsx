@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Character } from '../types';
 import { t } from '../utils/translation';
-import { getCharacterImageUrl } from '../utils/imageUtils';
+import { getCharacterImageUrl, fetchCharacterImage } from '../utils/imageUtils';
 
 interface CharacterCardProps {
   character: Character;
@@ -19,8 +19,29 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   isWinner = false
 }) => {
   const [imageError, setImageError] = useState(false);
-  // Get a dynamic image URL based on the character's name
-  const imageUrl = getCharacterImageUrl(character.name);
+  const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrl(character.name));
+  
+  // Update image URL if a better one becomes available
+  useEffect(() => {
+    const checkForBetterImage = async () => {
+      try {
+        // Try to get character ID from mapping
+        const characterIdMatch = imageUrl.match(/api-character-(\d+)\.jpg$/);
+        if (characterIdMatch && characterIdMatch[1]) {
+          const id = characterIdMatch[1];
+          const betterUrl = await fetchCharacterImage(id);
+          if (betterUrl && betterUrl !== imageUrl) {
+            console.log(`Updating image for ${character.name}: ${betterUrl}`);
+            setImageUrl(betterUrl);
+          }
+        }
+      } catch (err) {
+        console.error(`Error updating image for ${character.name}:`, err);
+      }
+    };
+    
+    checkForBetterImage();
+  }, [character.name, imageUrl]);
   
   console.log(`Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
 
