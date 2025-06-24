@@ -4,6 +4,7 @@
 /**
  * Map of character names to their corresponding IDs in Jikan API
  * This mapping helps us fetch the correct character images from the API
+ * New characters fetched via search are cached here at runtime
  */
 const characterApiMap: Record<string, number> = {
   // Main characters with correct mappings to Jikan API
@@ -18,23 +19,35 @@ const characterApiMap: Record<string, number> = {
   "Panda": 164476 // Panda
 };
 
-// Fallback to Unsplash images if API fails
-const fallbackImageMap: Record<string, string> = {
-  "Yuji Itadori": "photo-1618160702438-9b02ab6515c9",
-  "Megumi Fushiguro": "photo-1535268647677-300dbf3d78d1",
-  "Nobara Kugisaki": "photo-1452960962994-acf4fd70b632",
-  "Satoru Gojo": "photo-1466721591366-2d5fba72006d",
-  "Sukuna": "photo-1721322800607-8c38375eef04",
-  "Maki Zenin": "photo-1466721591366-2d5fba72006d", 
-  "Toge Inumaki": "photo-1535268647677-300dbf3d78d1",
-  "Panda": "photo-1452960962994-acf4fd70b632"
-};
+// When all else fails we display a placeholder image
+const PLACEHOLDER_IMAGE = '/placeholder.svg';
 
 // Cache for API responses to avoid unnecessary requests
 const imageCache: Record<string, string> = {};
 
 /**
- * Get the URL for a character's image from Jikan API or fallback to Unsplash
+ * Try to find the Jikan API ID for a character by name.
+ * Returns the ID as a number or null if nothing is found.
+ */
+const searchCharacterIdByName = async (name: string): Promise<number | null> => {
+  try {
+    const query = encodeURIComponent(name);
+    const response = await fetch(`https://api.jikan.moe/v4/characters?q=${query}&limit=1`);
+    if (!response.ok) {
+      throw new Error(`Search request failed: ${response.status}`);
+    }
+    const data = await response.json();
+    if (data && Array.isArray(data.data) && data.data.length > 0) {
+      return data.data[0].mal_id as number;
+    }
+  } catch (err) {
+    console.error(`Failed to search character ${name}:`, err);
+  }
+  return null;
+};
+
+/**
+ * Get the URL for a character's image from Jikan API or fallback to a placeholder
  * @param characterName - Name of the character
  * @param size - Size of the image (width in pixels)
  * @returns URL to the character's image
@@ -44,15 +57,12 @@ export const getCharacterImageUrl = (characterName: string, size: number = 600):
   if (imageCache[characterName]) {
     return imageCache[characterName];
   }
-  
+
   // Check if we have an API mapping for this character
   const characterId = characterApiMap[characterName];
 
   if (characterId) {
-    // Use the correct Jikan API image URL format with the ID
-    // We'll rely on the fetchCharacterImage to get the exact URL
-    // For now, return a properly formatted placeholder URL
-    const apiImagePlaceholder = `/api-character-${characterId}.jpg`;
+    // Start fetching the real URL in the background
     
     // Start fetching the real URL in the background
     fetchCharacterImage(characterId.toString()).then(url => {
@@ -62,29 +72,25 @@ export const getCharacterImageUrl = (characterName: string, size: number = 600):
       }
     }).catch(err => console.error(`Failed to fetch image for ${characterName}:`, err));
     
-    // Return the cached URL if available, otherwise fallback
-    return imageCache[characterName] || fallbackToUnsplash(characterName, size);
+    // Return the cached URL if available, otherwise placeholder
+    return imageCache[characterName] || PLACEHOLDER_IMAGE;
   }
 
-  return fallbackToUnsplash(characterName, size);
+  // If no mapping exists, attempt to search by name in the background
+  searchCharacterIdByName(characterName).then(id => {
+    if (id) {
+      characterApiMap[characterName] = id;
+      fetchCharacterImage(id.toString()).then(url => {
+        if (url) {
+          imageCache[characterName] = url;
+        }
+      }).catch(err => console.error(`Failed to fetch image for ${characterName}:`, err));
+    }
+  }).catch(err => console.error(`Character search failed for ${characterName}:`, err));
+
+  return PLACEHOLDER_IMAGE;
 };
 
-/**
- * Helper function to get Unsplash fallback image
- */
-const fallbackToUnsplash = (characterName: string, size: number): string => {
-  // Fallback to Unsplash if no API mapping exists
-  const unsplashId = fallbackImageMap[characterName];
-  if (unsplashId) {
-    const unsplashUrl = `https://images.unsplash.com/${unsplashId}?auto=format&fit=crop&w=${size}&h=${Math.floor(size * 1.33)}`;
-    console.log(`Using Unsplash fallback for ${characterName}: ${unsplashUrl}`);
-    imageCache[characterName] = unsplashUrl;
-    return unsplashUrl;
-  }
-
-  // Final fallback to placeholder if no mapping exists
-  return '/placeholder.svg';
-};
 
 /**
  * Preload character images to improve user experience
@@ -130,7 +136,21 @@ export const fetchCharacterImage = async (characterId: string): Promise<string |
  * This is a more thorough preloading that actually fetches from the API
  */
 export const prefetchApiImages = async (): Promise<void> => {
-  for (const [name, id] of Object.entries(characterApiMap)) {
+  const names = Object.keys(characterApiMap);
+  for (const name of names) {
+    let id = characterApiMap[name];
+
+    if (!id) {
+      id = await searchCharacterIdByName(name) ?? undefined;
+      if (id) {
+        characterApiMap[name] = id;
+      }
+    }
+
+    if (!id) {
+      continue;
+    }
+
     try {
       const imageUrl = await fetchCharacterImage(id.toString());
       if (imageUrl) {
@@ -140,7 +160,7 @@ export const prefetchApiImages = async (): Promise<void> => {
     } catch (error) {
       console.error(`Failed to prefetch image for ${name}:`, error);
     }
-    
+
     // Add a small delay between requests to avoid rate limiting
     await new Promise(resolve => setTimeout(resolve, 500));
   }
