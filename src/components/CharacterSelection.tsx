@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
 import { t } from "../utils/translation";
-import { preloadCharacterImages, prefetchApiImages } from '../utils/imageUtils';
+import { prefetchImageUrls } from '../utils/imageUtils';
 
 const CharacterSelection = () => {
-  const { 
+  const {
     characters,
     selectedCharA,
     selectedCharB,
@@ -19,25 +19,28 @@ const CharacterSelection = () => {
   }, [loadCharacters]);
   
   // Preload character images when characters are loaded
+  const [imagesLoaded, setImagesLoaded] = useState(false);
+
   useEffect(() => {
     if (characters.length > 0) {
-      // Clear any cached images to ensure correct mapping
-      localStorage.removeItem('character_image_cache');
-      
-      // Basic preload for immediate display
-      preloadCharacterImages(characters.map(char => char.name));
-      
-      // More thorough prefetch from API with correct character IDs
-      prefetchApiImages().catch(error => {
-        console.error("Failed to prefetch API images:", error);
-      });
+      prefetchImageUrls(characters.map((c) => c.imageUrl))
+        .catch((err) => console.error('Failed to prefetch images:', err))
+        .finally(() => setImagesLoaded(true));
     }
   }, [characters]);
   
   const handleClickRandomCard = (slot: 'A' | 'B') => {
     selectRandomCharacter(slot);
   };
-  
+
+  if (!imagesLoaded) {
+    return (
+      <div className="w-full max-w-5xl mx-auto p-10 text-center">
+        <p className="text-jjk-light">{t('loadingImages')}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-5xl mx-auto p-4">
       <div className="mb-8 text-center">

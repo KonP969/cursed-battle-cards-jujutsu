@@ -21,6 +21,7 @@ export const translations = {
   browseCharacters: "Przeglądaj Postacie",
   selectAsFirst: "Wybierz jako Pierwszego",
   selectAsSecond: "Wybierz jako Drugiego",
+  loadingImages: "Ładowanie obrazków...",
   backToSelection: "Wróć do Wyboru",
   
   // Battle

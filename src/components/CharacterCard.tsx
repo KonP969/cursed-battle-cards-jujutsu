@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Character } from '../types';
 import { t } from '../utils/translation';
-import { getCharacterImageUrl, fetchCharacterImage } from '../utils/imageUtils';
+import { PLACEHOLDER_IMAGE } from '../utils/imageUtils';
 
 interface CharacterCardProps {
   character: Character;
@@ -19,52 +19,12 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   isWinner = false
 }) => {
   const [imageError, setImageError] = useState(false);
-  const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrl(character.name));
+  const [imageUrl, setImageUrl] = useState(() => character.imageUrl || PLACEHOLDER_IMAGE);
   
-  // Update image URL if a better one becomes available
+  // Update URL if the prop changes
   useEffect(() => {
-    const checkForBetterImage = async () => {
-      try {
-        // Force refresh the image
-        const freshImageUrl = getCharacterImageUrl(character.name);
-        if (freshImageUrl !== imageUrl) {
-          console.log(`Updating image for ${character.name}: ${freshImageUrl}`);
-          setImageUrl(freshImageUrl);
-        }
-        
-        // Try to get character ID from mapping
-        const characterIdMatch = imageUrl.match(/api-character-(\d+)\.jpg$/);
-        if (characterIdMatch && characterIdMatch[1]) {
-          const id = characterIdMatch[1];
-          const betterUrl = await fetchCharacterImage(id);
-          if (betterUrl && betterUrl !== imageUrl) {
-            console.log(`Updating image for ${character.name} with API result: ${betterUrl}`);
-            setImageUrl(betterUrl);
-          }
-        }
-      } catch (err) {
-        console.error(`Error updating image for ${character.name}:`, err);
-      }
-    };
-    
-    checkForBetterImage();
-  }, [character.name, imageUrl]);
-
-  // Poll the cache for a better image shortly after mount
-  useEffect(() => {
-    let attempts = 0;
-    const interval = setInterval(() => {
-      attempts += 1;
-      const fresh = getCharacterImageUrl(character.name);
-      if (fresh !== imageUrl) {
-        setImageUrl(fresh);
-      }
-      if (fresh !== '/placeholder.svg' || attempts >= 5) {
-        clearInterval(interval);
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [character.name]);
+    setImageUrl(character.imageUrl || PLACEHOLDER_IMAGE);
+  }, [character.imageUrl]);
   
   console.log(`Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
 
@@ -77,14 +37,14 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
         {/* Character image with fallback to placeholder */}
         <div className="absolute inset-0 bg-gradient-to-b from-jjk-purple/20 to-jjk-cyan/20">
           <img 
-            src={imageError ? "/placeholder.svg" : imageUrl}
+            src={imageError ? PLACEHOLDER_IMAGE : imageUrl}
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
               console.error(`Error loading image for ${character.name}: ${imageUrl}`);
               setImageError(true);
               const target = e.target as HTMLImageElement;
-              target.src = "/placeholder.svg";
+              target.src = PLACEHOLDER_IMAGE;
             }}
           />
         </div>
