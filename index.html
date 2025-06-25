@@ -1,36 +1,27 @@
+
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JJK Battle Demo</title>
-  <link href="https://raw.githubusercontent.com/tailwindlabs/tailwindcss/master/css/tailwind.min.css" rel="stylesheet">
-</head>
-<body class="flex flex-col items-center p-4 max-w-xs mx-auto">
-  <div id="battle-root" class="relative w-full h-60"></div>
-  <button id="fight" class="mt-4 px-4 py-2 bg-purple-600 text-white rounded">Fight!</button>
-  <div id="result" class="mt-4 text-xl font-bold"></div>
-  <script type="module">
-    import { playBattle } from './src/battle/battle-view.js';
-    let chars;
-    async function drawRandomCards(){
-      if(!chars){
-        const r = await fetch('./public/data/characters.json');
-        chars = await r.json();
-      }
-      const idx = () => Math.floor(Math.random()*chars.length);
-      let a = chars[idx()];
-      let b;
-      do{b = chars[idx()];}while(b.id===a.id);
-      return [a,b];
-    }
-    document.getElementById('fight').addEventListener('click', async () => {
-      const [a,b] = await drawRandomCards();
-      document.getElementById('result').textContent='';
-      const winnerId = await playBattle(a,b);
-      const name = chars.find(c=>c.id===winnerId).name;
-      document.getElementById('result').textContent = '🏆 '+name+' wins!';
-    });
-  </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cursed Battle Cards | Jujutsu Kaisen</title>
+    <meta name="description" content="Epic battle card game based on the Jujutsu Kaisen anime" />
+    <meta name="author" content="Lovable" />
+
+    <meta property="og:title" content="Cursed Battle Cards | Jujutsu Kaisen" />
+    <meta property="og:description" content="Epic battle card game based on the Jujutsu Kaisen anime" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lovable_dev" />
+    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
+    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
