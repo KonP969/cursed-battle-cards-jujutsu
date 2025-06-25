@@ -19,14 +19,16 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   isWinner = false
 }) => {
   const [imageError, setImageError] = useState(false);
-  const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrl(character.name));
+  const [imageUrl, setImageUrl] = useState(() =>
+    character.imageUrl || getCharacterImageUrl(character.name)
+  );
   
   // Update image URL if a better one becomes available
   useEffect(() => {
     const checkForBetterImage = async () => {
       try {
         // Force refresh the image
-        const freshImageUrl = getCharacterImageUrl(character.name);
+        const freshImageUrl = character.imageUrl || getCharacterImageUrl(character.name);
         if (freshImageUrl !== imageUrl) {
           console.log(`Updating image for ${character.name}: ${freshImageUrl}`);
           setImageUrl(freshImageUrl);
@@ -48,14 +50,14 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
     };
     
     checkForBetterImage();
-  }, [character.name, imageUrl]);
+  }, [character.name, character.imageUrl, imageUrl]);
 
   // Poll the cache for a better image shortly after mount
   useEffect(() => {
     let attempts = 0;
     const interval = setInterval(() => {
       attempts += 1;
-      const fresh = getCharacterImageUrl(character.name);
+      const fresh = character.imageUrl || getCharacterImageUrl(character.name);
       if (fresh !== imageUrl) {
         setImageUrl(fresh);
       }
@@ -64,7 +66,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
       }
     }, 1000);
     return () => clearInterval(interval);
-  }, [character.name]);
+  }, [character.name, character.imageUrl]);
   
   console.log(`Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
 
