@@ -135,7 +135,8 @@ export const fetchCharacterImage = async (characterId: string): Promise<string |
  * Dynamically prefetch images from API and update cache
  * This is a more thorough preloading that actually fetches from the API
  */
-export const prefetchApiImages = async (names: string[]): Promise<void> => {
+export const prefetchApiImages = async (): Promise<void> => {
+  const names = Object.keys(characterApiMap);
   for (const name of names) {
     let id = characterApiMap[name];
 
