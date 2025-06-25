@@ -49,6 +49,22 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
     
     checkForBetterImage();
   }, [character.name, imageUrl]);
+
+  // Poll the cache for a better image shortly after mount
+  useEffect(() => {
+    let attempts = 0;
+    const interval = setInterval(() => {
+      attempts += 1;
+      const fresh = getCharacterImageUrl(character.name);
+      if (fresh !== imageUrl) {
+        setImageUrl(fresh);
+      }
+      if (fresh !== '/placeholder.svg' || attempts >= 5) {
+        clearInterval(interval);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [character.name]);
   
   console.log(`Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
 
