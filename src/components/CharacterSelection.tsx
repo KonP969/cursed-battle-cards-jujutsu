@@ -28,7 +28,7 @@ const CharacterSelection = () => {
       preloadCharacterImages(characters.map(char => char.name));
       
       // More thorough prefetch from API with correct character IDs
-      prefetchApiImages().catch(error => {
+      prefetchApiImages(characters.map(char => char.name)).catch(error => {
         console.error("Failed to prefetch API images:", error);
       });
     }
