@@ -21,19 +21,21 @@ const CharacterSelection = () => {
   // Clear cache and preload character images when characters are loaded
   useEffect(() => {
     if (characters.length > 0) {
-      // Clear any old cached images to ensure correct mapping
+      console.log('Loading character images using AniList API...');
+      
+      // Clear any old cached images
       clearImageCache();
       
       // Basic preload for immediate display
       preloadCharacterImages(characters.map(char => char.name));
       
-      // More thorough prefetch from API with verification and rate limiting
+      // More thorough prefetch from AniList API
       setTimeout(() => {
-        console.log('Starting API image prefetch with verification...');
+        console.log('Starting AniList image prefetch...');
         prefetchApiImages().catch(error => {
-          console.error("Failed to prefetch API images:", error);
+          console.error("Failed to prefetch AniList images:", error);
         });
-      }, 3000); // Increased delay to avoid immediate rate limiting
+      }, 1000);
     }
   }, [characters]);
   
@@ -43,13 +45,13 @@ const CharacterSelection = () => {
   
   // Debug function to manually trigger image refresh
   const handleRefreshImages = () => {
-    console.log('Manually refreshing images...');
+    console.log('Manually refreshing AniList images...');
     clearImageCache();
     setTimeout(() => {
       prefetchApiImages().catch(error => {
-        console.error("Failed to refresh images:", error);
+        console.error("Failed to refresh AniList images:", error);
       });
-    }, 1000);
+    }, 500);
   };
   
   return (
@@ -62,12 +64,12 @@ const CharacterSelection = () => {
           {t("selectFightersDescription")}
         </p>
         
-        {/* Debug button - remove in production */}
+        {/* Debug button */}
         <button 
           onClick={handleRefreshImages}
           className="mt-2 text-xs text-jjk-cyan/50 hover:text-jjk-cyan underline"
         >
-          Debug: Refresh Images
+          Debug: Refresh Images (AniList)
         </button>
       </div>
       

@@ -21,17 +21,17 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   const [imageError, setImageError] = useState(false);
   const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrl(character.name));
   
-  // Periodically check for updated images
+  // Check for updated images periodically with AniList
   useEffect(() => {
     let attempts = 0;
-    const maxAttempts = 10;
+    const maxAttempts = 5; // Reduced since AniList is more reliable
     
     const interval = setInterval(() => {
       attempts += 1;
       const freshImageUrl = getCharacterImageUrl(character.name);
       
       if (freshImageUrl !== imageUrl && freshImageUrl !== '/placeholder.svg') {
-        console.log(`Updating image for ${character.name}: ${freshImageUrl}`);
+        console.log(`🔄 Updating image for ${character.name}: ${freshImageUrl}`);
         setImageUrl(freshImageUrl);
         setImageError(false);
       }
@@ -40,12 +40,12 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
       if (freshImageUrl !== '/placeholder.svg' || attempts >= maxAttempts) {
         clearInterval(interval);
       }
-    }, 2000);
+    }, 3000); // Check every 3 seconds
     
     return () => clearInterval(interval);
-  }, [character.name]);
+  }, [character.name, imageUrl]);
   
-  console.log(`Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
+  console.log(`🎭 Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
 
   return (
     <div 
@@ -53,14 +53,14 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
       className={`glass-card rounded-lg overflow-hidden w-full max-w-sm cursor-pointer transform transition-all duration-500 ${flipped ? 'rotate-y-180' : ''} ${isWinner ? 'animate-pulse-glow z-10' : ''}`}
     >
       <div className="relative aspect-[3/4] overflow-hidden">
-        {/* Character image with fallback to placeholder */}
+        {/* Character image with AniList fallback */}
         <div className="absolute inset-0 bg-gradient-to-b from-jjk-purple/20 to-jjk-cyan/20">
           <img 
             src={imageError ? "/placeholder.svg" : imageUrl}
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
-              console.error(`Error loading image for ${character.name}: ${imageUrl}`);
+              console.error(`❌ Error loading AniList image for ${character.name}: ${imageUrl}`);
               if (!imageError) {
                 setImageError(true);
                 const target = e.target as HTMLImageElement;
@@ -69,6 +69,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             }}
             onLoad={() => {
               if (imageUrl !== '/placeholder.svg') {
+                console.log(`✅ Successfully loaded image for ${character.name}`);
                 setImageError(false);
               }
             }}
