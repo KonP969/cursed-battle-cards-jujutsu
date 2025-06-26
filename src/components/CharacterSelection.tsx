@@ -27,17 +27,29 @@ const CharacterSelection = () => {
       // Basic preload for immediate display
       preloadCharacterImages(characters.map(char => char.name));
       
-      // More thorough prefetch from API with correct character IDs and rate limiting
+      // More thorough prefetch from API with verification and rate limiting
       setTimeout(() => {
+        console.log('Starting API image prefetch with verification...');
         prefetchApiImages().catch(error => {
           console.error("Failed to prefetch API images:", error);
         });
-      }, 2000); // Delay to avoid immediate rate limiting
+      }, 3000); // Increased delay to avoid immediate rate limiting
     }
   }, [characters]);
   
   const handleClickRandomCard = (slot: 'A' | 'B') => {
     selectRandomCharacter(slot);
+  };
+  
+  // Debug function to manually trigger image refresh
+  const handleRefreshImages = () => {
+    console.log('Manually refreshing images...');
+    clearImageCache();
+    setTimeout(() => {
+      prefetchApiImages().catch(error => {
+        console.error("Failed to refresh images:", error);
+      });
+    }, 1000);
   };
   
   return (
@@ -49,6 +61,14 @@ const CharacterSelection = () => {
         <p className="text-jjk-light/70 mt-2">
           {t("selectFightersDescription")}
         </p>
+        
+        {/* Debug button - remove in production */}
+        <button 
+          onClick={handleRefreshImages}
+          className="mt-2 text-xs text-jjk-cyan/50 hover:text-jjk-cyan underline"
+        >
+          Debug: Refresh Images
+        </button>
       </div>
       
       <div className="flex flex-col md:flex-row gap-6 md:gap-10 justify-center mb-12">
