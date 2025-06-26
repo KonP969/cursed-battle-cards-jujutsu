@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
 import { t } from "../utils/translation";
-import { preloadCharacterImages, prefetchApiImages } from '../utils/imageUtils';
+import { preloadCharacterImages, prefetchApiImages, clearImageCache } from '../utils/imageUtils';
 
 const CharacterSelection = () => {
   const { 
@@ -18,19 +18,21 @@ const CharacterSelection = () => {
     loadCharacters();
   }, [loadCharacters]);
   
-  // Preload character images when characters are loaded
+  // Clear cache and preload character images when characters are loaded
   useEffect(() => {
     if (characters.length > 0) {
-      // Clear any cached images to ensure correct mapping
-      localStorage.removeItem('character_image_cache');
+      // Clear any old cached images to ensure correct mapping
+      clearImageCache();
       
       // Basic preload for immediate display
       preloadCharacterImages(characters.map(char => char.name));
       
-      // More thorough prefetch from API with correct character IDs
-      prefetchApiImages().catch(error => {
-        console.error("Failed to prefetch API images:", error);
-      });
+      // More thorough prefetch from API with correct character IDs and rate limiting
+      setTimeout(() => {
+        prefetchApiImages().catch(error => {
+          console.error("Failed to prefetch API images:", error);
+        });
+      }, 2000); // Delay to avoid immediate rate limiting
     }
   }, [characters]);
   
