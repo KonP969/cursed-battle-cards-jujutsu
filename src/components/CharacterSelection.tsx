@@ -18,14 +18,11 @@ const CharacterSelection = () => {
     loadCharacters();
   }, [loadCharacters]);
   
-  // Clear cache and preload character images when characters are loaded
+  // Preload character images when characters are loaded
   useEffect(() => {
     if (characters.length > 0) {
       console.log('Loading character images using AniList API...');
-      
-      // Clear any old cached images
-      clearImageCache();
-      
+
       // Basic preload for immediate display
       preloadCharacterImages(characters.map(char => char.name));
       

@@ -109,7 +109,8 @@ const searchCharacterOnAniList = async (characterName: string): Promise<string |
       console.log(`Found character: ${character.name.full}`, character);
       
       // Check if this character is from JJK
-      const isFromJJK = character.media.nodes.some((media: any) => 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const isFromJJK = character.media.nodes.some((media: any) =>
         media.title.romaji?.toLowerCase().includes('jujutsu kaisen') ||
         media.title.english?.toLowerCase().includes('jujutsu kaisen')
       );
