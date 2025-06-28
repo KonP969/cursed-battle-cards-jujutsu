@@ -19,9 +19,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   isWinner = false
 }) => {
   const [imageError, setImageError] = useState(false);
-  const [imageUrl, setImageUrl] = useState(
-    () => character.imageUrl || getCharacterImageUrl(character.name)
-  );
+  const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrl(character.name));
   
   // Check for updated images periodically with AniList
   useEffect(() => {
@@ -62,12 +60,8 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
-              console.error(`❌ Error loading image for ${character.name}: ${imageUrl}`);
-              if (imageUrl === character.imageUrl && character.imageUrl) {
-                const fallback = getCharacterImageUrl(character.name);
-                console.log(`🔄 Trying fallback image for ${character.name}: ${fallback}`);
-                setImageUrl(fallback);
-              } else if (!imageError) {
+              console.error(`❌ Error loading AniList image for ${character.name}: ${imageUrl}`);
+              if (!imageError) {
                 setImageError(true);
                 const target = e.target as HTMLImageElement;
                 target.src = "/placeholder.svg";

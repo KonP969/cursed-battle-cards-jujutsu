@@ -60,18 +60,6 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
-## Fetching Character Images
-
-Run the following command to download Jujutsu Kaisen character images from
-AniList and store them in `public/characters`:
-
-```sh
-npm run fetch-images
-```
-
-The script updates `src/data/characters.json` so each character points to the
-downloaded image.
-
 ## How can I deploy this project?
 
 Simply open [Lovable](https://lovable.dev/projects/e19d3d08-c34e-401a-bc97-d5103d6576bc) and click on Share -> Publish.
