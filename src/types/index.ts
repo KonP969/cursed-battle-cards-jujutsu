@@ -7,7 +7,7 @@ export interface Character {
   alias?: string[];
   grade: CharacterGrade;
   abilities: string[];
-  imageUrl: string;
+  imageUrl?: string;
   power: number;
   defense: number;
   speed: number;
