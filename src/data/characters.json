@@ -1,4 +1,3 @@
-
 [
   {
     "id": "1",
@@ -82,7 +81,7 @@
     "power": 70,
     "defense": 65,
     "speed": 75,
-    "bio": "Czarownik jujutsu, który rzadko mówi, ponieważ jego słowa są przepełnione przeklętą energią. Używa fraz związanych z składnikami żywności, aby rzucać swoje techniki."
+    "bio": "Czarownik jujutsu, który rzadko mówi, ponieważ jego słowa są przepełnione przeklętą energią. Używa fraz związanych ze składnikami żywności, aby rzucać swoje techniki."
   },
   {
     "id": "8",
@@ -95,5 +94,185 @@
     "defense": 85,
     "speed": 70,
     "bio": "Nie jest prawdziwą pandą, ale Nagle Zmutowanym Przeklętym Ciałem stworzonym przez Dyrektora Yagę. Posiada trzy rdzenie, które pozwalają mu przełączać się między różnymi formami."
+  },
+  {
+    "id": "9",
+    "name": "Yuta Okkotsu",
+    "alias": ["Queen of Curses Host", "Special Grade Sorcerer"],
+    "grade": "Special",
+    "abilities": ["Cursed Energy Manipulation", "Copy", "Domain Expansion: Authentic Mutual Love"],
+    "imageUrl": "/characters/yuta-okkotsu.jpg",
+    "power": 96,
+    "defense": 88,
+    "speed": 90,
+    "bio": "Były host Riki Orimoto, potężnej przeklętej duszy. Jeden z zaledwie czterech czarowników rangi specjalnej, posiada ogromną ilość przeklętej energii i może kopiować techniki innych."
+  },
+  {
+    "id": "10",
+    "name": "Kento Nanami",
+    "alias": ["7:3 Sorcerer", "Ratio Technique User"],
+    "grade": "1",
+    "abilities": ["Ratio Technique", "Overtime", "Collapse"],
+    "imageUrl": "/characters/kento-nanami.jpg",
+    "power": 85,
+    "defense": 90,
+    "speed": 78,
+    "bio": "Były pracownik korporacji, który wrócił do bycia czarownikiem jujutsu. Jego technika 7:3 pozwala mu tworzyć słabe punkty w przeciwniku, dzieląc je w stosunku 7:3."
+  },
+  {
+    "id": "11",
+    "name": "Mai Zenin",
+    "alias": ["Construction User"],
+    "grade": "3",
+    "abilities": ["Construction", "Bullet Enhancement"],
+    "imageUrl": "/characters/mai-zenin.jpg",
+    "power": 65,
+    "defense": 60,
+    "speed": 70,
+    "bio": "Bliźniacza siostra Maki Zenin, która posiada technikę Konstrukcji pozwalającą na tworzenie obiektów z przeklętej energii. Specjalizuje się w walce na dystans z bronią palną."
+  },
+  {
+    "id": "12",
+    "name": "Aoi Todo",
+    "alias": ["Boogie Woogie User"],
+    "grade": "1",
+    "abilities": ["Boogie Woogie", "Enhanced Physical Strength", "Simple Domain"],
+    "imageUrl": "/characters/aoi-todo.jpg",
+    "power": 88,
+    "defense": 85,
+    "speed": 82,
+    "bio": "Silny czarownik jujutsu z Szkoły Jujutsu w Kioto. Jego technika Boogie Woogie pozwala mu zamieniać miejscami wszystko, co posiada przeklętą energię poprzez klaśnięcie."
+  },
+  {
+    "id": "13",
+    "name": "Kasumi Miwa",
+    "alias": ["Useless Miwa", "Simple Domain User"],
+    "grade": "3",
+    "abilities": ["Simple Domain", "Sword Technique", "Batto Sword Drawing"],
+    "imageUrl": "/characters/kasumi-miwa.jpg",
+    "power": 60,
+    "defense": 70,
+    "speed": 75,
+    "bio": "Skromna studentka z Szkoły Jujutsu w Kioto, która walczy mieczem. Pomimo nazywania siebie 'bezużyteczną', jest zdolną walczącą z solidnymi umiejętnościami mieczowymi."
+  },
+  {
+    "id": "14",
+    "name": "Momo Nishimiya",
+    "alias": ["Wind Manipulation User"],
+    "grade": "3",
+    "abilities": ["Wind Manipulation", "Flight", "Tool Manipulation"],
+    "imageUrl": "/characters/momo-nishimiya.jpg",
+    "power": 65,
+    "defense": 55,
+    "speed": 85,
+    "bio": "Studentka z Szkoły Jujutsu w Kioto, która może manipulować wiatrem za pomocą swojej miotły. Wykorzystuje mobilność powietrzną do przewagi taktycznej w walce."
+  },
+  {
+    "id": "15",
+    "name": "Noritoshi Kamo",
+    "alias": ["Blood Manipulation User"],
+    "grade": "2",
+    "abilities": ["Blood Manipulation", "Flowing Red Scale", "Piercing Blood"],
+    "imageUrl": "/characters/noritoshi-kamo.jpg",
+    "power": 80,
+    "defense": 75,
+    "speed": 78,
+    "bio": "Dziedzic klanu Kamo i student z Szkoły Jujutsu w Kioto. Jego technika manipulacji krwią jest dziedziczną techniką klanu Kamo, jedną z trzech wielkich rodzin czarowników."
+  },
+  {
+    "id": "16",
+    "name": "Kokichi Muta",
+    "alias": ["Ultimate Mechamaru", "Puppet User"],
+    "grade": "2",
+    "abilities": ["Puppet Manipulation", "Ultimate Mechamaru", "Cursed Energy Detection"],
+    "imageUrl": "/characters/kokichi-muta.jpg",
+    "power": 85,
+    "defense": 95,
+    "speed": 65,
+    "bio": "Urodzony z Niebiańskim Ograniczeniem, które gave mu słabe ciało ale ogromną ilość przeklętej energii. Kontroluje mechaniczne kukły, szczególnie Ultimate Mechamaru."
+  },
+  {
+    "id": "17",
+    "name": "Utahime Iori",
+    "alias": ["Semi-Grade 1 Sorcerer"],
+    "grade": "1",
+    "abilities": ["Solo Forbidden Area", "Cursed Energy Amplification"],
+    "imageUrl": "/characters/utahime-iori.jpg",
+    "power": 75,
+    "defense": 80,
+    "speed": 70,
+    "bio": "nauczycielka w Szkole Jujutsu w Kioto i czarownik rangi pół-1. Jej technika może wzmacniać przeklętą energię sojuszników, co czyni ją cennym wsparciem w walce."
+  },
+  {
+    "id": "18",
+    "name": "Shoko Ieiri",
+    "alias": ["Reverse Cursed Technique User"],
+    "grade": "1",
+    "abilities": ["Reverse Cursed Technique", "Medical Treatment", "Cursed Energy Manipulation"],
+    "imageUrl": "/characters/shoko-ieiri.jpg",
+    "power": 50,
+    "defense": 70,
+    "speed": 60,
+    "bio": "Szkolny lekarz w Tokijskim Liceum Jujutsu i jedna z nielicznych osób potrafiących używać odwrotnej przeklętej techniki do leczenia. Była koleżanką z klasy Gojo i Geto."
+  },
+  {
+    "id": "19",
+    "name": "Masamichi Yaga",
+    "alias": ["Cursed Corpse Creator"],
+    "grade": "1",
+    "abilities": ["Cursed Corpse Creation", "Puppet Manipulation", "Cursed Energy Infusion"],
+    "imageUrl": "/characters/masamichi-yaga.jpg",
+    "power": 78,
+    "defense": 85,
+    "speed": 65,
+    "bio": "Były dyrektor Tokijskiego Liceum Jujutsu i twórca przeklętych ciał. Stworzył Pandę i posiada unikalną umiejętność tchnięcia życia w swoje kreacje."
+  },
+  {
+    "id": "20",
+    "name": "Jogo",
+    "alias": ["Disaster Curse", "Volcano Head"],
+    "grade": "Special",
+    "abilities": ["Disaster Flames", "Domain Expansion: Coffin of the Iron Mountain", "Meteor"],
+    "imageUrl": "/characters/jogo.jpg",
+    "power": 92,
+    "defense": 85,
+    "speed": 88,
+    "bio": "Potężny przeklęty duch klasy specjalnej urodzony z ludzkiego strachu przed wulkanami i pożarami. Jeden z liderów przeklętych duchów planujących zniszczenie ludzkości."
+  },
+  {
+    "id": "21",
+    "name": "Hanami",
+    "alias": ["Disaster Curse", "Nature Spirit"],
+    "grade": "Special",
+    "abilities": ["Plant Manipulation", "Wooden Ball", "Cursed Energy Flowers"],
+    "imageUrl": "/characters/hanami.jpg",
+    "power": 88,
+    "defense": 95,
+    "speed": 75,
+    "bio": "Przeklęty duch klasy specjalnej urodzony z ludzkiego strachu przed katastrofami naturalnymi. Posiada głęboką miłość do natury i chce chronić planetę przed ludźmi."
+  },
+  {
+    "id": "22",
+    "name": "Mahito",
+    "alias": ["Transfigured Human Creator"],
+    "grade": "Special",
+    "abilities": ["Idle Transfiguration", "Soul Manipulation", "Domain Expansion: Self-Embodiment of Perfection"],
+    "imageUrl": "/characters/mahito.jpg",
+    "power": 90,
+    "defense": 80,
+    "speed": 85,
+    "bio": "Przeklęty duch klasy specjalnej urodzony z ludzkiej nienawiści wobec innych ludzi. Może manipulować kształtem dusz, przekształcając ludzi w zdeformowane potwory."
+  },
+  {
+    "id": "23",
+    "name": "Dagon",
+    "alias": ["Ocean Curse", "Disaster Curse"],
+    "grade": "Special",
+    "abilities": ["Water Manipulation", "Domain Expansion: Horizon of the Captivating Skandha", "Shikigami Summoning"],
+    "imageUrl": "/characters/dagon.jpg",
+    "power": 85,
+    "defense": 90,
+    "speed": 80,
+    "bio": "Przeklęty duch klasy specjalnej urodzony z ludzkiego strachu przed oceanami. Początkowo niewinny, ale po ewolucji staje się potężnym wrogiem z domeną pełną śmiercionośnych stworzeń."
   }
 ]

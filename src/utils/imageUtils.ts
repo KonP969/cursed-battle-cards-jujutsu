@@ -16,7 +16,22 @@ const localImageMap: Record<string, string> = {
   "Sukuna": "/characters/sukuna.jpg",
   "Maki Zenin": "/characters/maki-zenin.jpg",
   "Toge Inumaki": "/characters/toge-inumaki.jpg",
-  "Panda": "/characters/panda.jpg"
+  "Panda": "/characters/panda.jpg",
+  "Yuta Okkotsu": "/characters/yuta-okkotsu.jpg",
+  "Kento Nanami": "/characters/kento-nanami.jpg",
+  "Mai Zenin": "/characters/mai-zenin.jpg",
+  "Aoi Todo": "/characters/aoi-todo.jpg",
+  "Kasumi Miwa": "/characters/kasumi-miwa.jpg",
+  "Momo Nishimiya": "/characters/momo-nishimiya.jpg",
+  "Noritoshi Kamo": "/characters/noritoshi-kamo.jpg",
+  "Kokichi Muta": "/characters/kokichi-muta.jpg",
+  "Utahime Iori": "/characters/utahime-iori.jpg",
+  "Shoko Ieiri": "/characters/shoko-ieiri.jpg",
+  "Masamichi Yaga": "/characters/masamichi-yaga.jpg",
+  "Jogo": "/characters/jogo.jpg",
+  "Hanami": "/characters/hanami.jpg",
+  "Mahito": "/characters/mahito.jpg",
+  "Dagon": "/characters/dagon.jpg"
 };
 
 /**
@@ -30,7 +45,22 @@ const characterQueryMap: Record<string, string> = {
   "Sukuna": "Ryomen Sukuna",
   "Maki Zenin": "Maki Zenin",
   "Toge Inumaki": "Toge Inumaki",
-  "Panda": "Panda Jujutsu Kaisen"
+  "Panda": "Panda Jujutsu Kaisen",
+  "Yuta Okkotsu": "Yuta Okkotsu",
+  "Kento Nanami": "Kento Nanami",
+  "Mai Zenin": "Mai Zenin",
+  "Aoi Todo": "Aoi Todo",
+  "Kasumi Miwa": "Kasumi Miwa",
+  "Momo Nishimiya": "Momo Nishimiya",
+  "Noritoshi Kamo": "Noritoshi Kamo",
+  "Kokichi Muta": "Kokichi Muta",
+  "Utahime Iori": "Utahime Iori",
+  "Shoko Ieiri": "Shoko Ieiri",
+  "Masamichi Yaga": "Masamichi Yaga",
+  "Jogo": "Jogo",
+  "Hanami": "Hanami",
+  "Mahito": "Mahito",
+  "Dagon": "Dagon"
 };
 
 // Placeholder image when all else fails
