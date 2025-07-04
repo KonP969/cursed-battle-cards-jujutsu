@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
 import { t } from "../utils/translation";
-import { preloadCharacterImages, prefetchApiImages, clearImageCache } from '../utils/imageUtils';
+import { preloadCharacterImages, prefetchAllImages, clearImageCache, getMissingLocalImages, debugCharacterImages } from '../utils/imageUtils';
 
 const CharacterSelection = () => {
   const { 
@@ -18,22 +18,32 @@ const CharacterSelection = () => {
     loadCharacters();
   }, [loadCharacters]);
   
-  // Clear cache and preload character images when characters are loaded
+  // Preload and check images when characters are loaded
   useEffect(() => {
     if (characters.length > 0) {
-      console.log('Loading character images using AniList API...');
+      console.log('🚀 Starting comprehensive image loading...');
       
-      // Clear any old cached images
+      // Clear any old cached images first
       clearImageCache();
       
-      // Basic preload for immediate display
+      // Start basic preload for immediate display
       preloadCharacterImages(characters.map(char => char.name));
       
-      // More thorough prefetch from AniList API
+      // Check which local images are missing
+      getMissingLocalImages().then(missing => {
+        if (missing.length > 0) {
+          console.log('⚠️ Missing local images for:', missing);
+          console.log('📡 Will use AniList API as backup for these characters');
+        } else {
+          console.log('✅ All local images are available');
+        }
+      }).catch(console.error);
+      
+      // More thorough prefetch from all sources
       setTimeout(() => {
-        console.log('Starting AniList image prefetch...');
-        prefetchApiImages().catch(error => {
-          console.error("Failed to prefetch AniList images:", error);
+        console.log('🔄 Starting comprehensive image prefetch...');
+        prefetchAllImages().catch(error => {
+          console.error("Failed to prefetch images:", error);
         });
       }, 1000);
     }
@@ -43,15 +53,23 @@ const CharacterSelection = () => {
     selectRandomCharacter(slot);
   };
   
-  // Debug function to manually trigger image refresh
+  // Debug function to refresh images
   const handleRefreshImages = () => {
-    console.log('Manually refreshing AniList images...');
+    console.log('🔄 Manually refreshing all images...');
     clearImageCache();
     setTimeout(() => {
-      prefetchApiImages().catch(error => {
-        console.error("Failed to refresh AniList images:", error);
+      prefetchAllImages().catch(error => {
+        console.error("Failed to refresh images:", error);
       });
     }, 500);
+  };
+  
+  // Debug function to check image system status
+  const handleDebugImages = () => {
+    console.log('🔍 Running image system debug...');
+    debugCharacterImages().catch(error => {
+      console.error("Failed to debug images:", error);
+    });
   };
   
   return (
@@ -64,13 +82,21 @@ const CharacterSelection = () => {
           {t("selectFightersDescription")}
         </p>
         
-        {/* Debug button */}
-        <button 
-          onClick={handleRefreshImages}
-          className="mt-2 text-xs text-jjk-cyan/50 hover:text-jjk-cyan underline"
-        >
-          Debug: Refresh Images (AniList)
-        </button>
+        {/* Debug buttons */}
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <button 
+            onClick={handleRefreshImages}
+            className="text-xs text-jjk-cyan/50 hover:text-jjk-cyan underline px-2 py-1"
+          >
+            🔄 Refresh Images
+          </button>
+          <button 
+            onClick={handleDebugImages}
+            className="text-xs text-jjk-purple/50 hover:text-jjk-purple underline px-2 py-1"
+          >
+            🔍 Debug Images (Check Console)
+          </button>
+        </div>
       </div>
       
       <div className="flex flex-col md:flex-row gap-6 md:gap-10 justify-center mb-12">
@@ -111,7 +137,7 @@ const CharacterSelection = () => {
             {characters.map((character) => (
               <div key={character.id} className="relative">
                 {/* Selection buttons overlay */}
-                <div className="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 hover:opacity-100 flex flex-col items-center justify-center gap-2 transition-all duration-300">
+                <div className="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 hover:opacity-100 flex flex-col items-center justify-center gap-2 transition-all duration-300 z-20">
                   <button 
                     onClick={() => selectCharacter(character, 'A')}
                     className="px-3 py-1 bg-jjk-cyan/20 hover:bg-jjk-cyan/40 border border-jjk-cyan text-jjk-cyan rounded text-sm"

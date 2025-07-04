@@ -1,7 +1,7 @@
-
 import { create } from 'zustand';
 import { Character, Battle, BattleCalculation } from '../types';
 import { calculateBattleResult, getRandomCharacter } from '../utils/battleUtils';
+import { addCharacterImageMapping } from '../utils/imageUtils';
 import characters from '../data/characters.json';
 
 interface BattleStore {
@@ -19,6 +19,7 @@ interface BattleStore {
   startBattle: () => void;
   resetBattle: () => void;
   saveBattleToHistory: (battle: Battle) => void;
+  addNewCharacter: (character: Character) => void;
 }
 
 export const useBattleStore = create<BattleStore>((set, get) => ({
@@ -37,11 +38,23 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
     try {
       // In a real app, this would fetch from an API
       // For now, we'll use our local JSON file
-      set({ characters: characters as Character[] });
+      const loadedCharacters = characters as Character[];
+      
+      // Ensure all characters have image mappings
+      loadedCharacters.forEach(character => {
+        addCharacterImageMapping(character.name, character.imageUrl);
+      });
+      
+      console.log(`✅ Loaded ${loadedCharacters.length} characters with image mappings`);
+      set({ characters: loadedCharacters });
     } catch (error) {
       console.error("Failed to load characters:", error);
       // Fallback to local data in case of API failure
-      set({ characters: characters as Character[] });
+      const fallbackCharacters = characters as Character[];
+      fallbackCharacters.forEach(character => {
+        addCharacterImageMapping(character.name, character.imageUrl);
+      });
+      set({ characters: fallbackCharacters });
     } finally {
       set({ isLoading: false });
     }
@@ -111,5 +124,19 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
     set((state) => ({
       battleHistory: [battle, ...state.battleHistory].slice(0, 10) // Keep only last 10 battles
     }));
+  },
+  
+  addNewCharacter: (character) => {
+    // Automatically create image mapping for new character
+    const imagePath = addCharacterImageMapping(character.name, character.imageUrl);
+    
+    // Update character with confirmed image path
+    const updatedCharacter = { ...character, imageUrl: imagePath };
+    
+    set((state) => ({
+      characters: [...state.characters, updatedCharacter]
+    }));
+    
+    console.log(`✅ Added new character: ${character.name} with image mapping`);
   }
 }));
