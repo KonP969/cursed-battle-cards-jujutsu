@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Character } from '../types';
 import { t } from '../utils/translation';
-import { getCharacterImageUrl } from '../utils/imageUtils';
+import { getCharacterImageUrl, getCharacterImageUrlSync } from '../utils/imageUtils';
 
 interface CharacterCardProps {
   character: Character;
@@ -19,33 +19,42 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
   isWinner = false
 }) => {
   const [imageError, setImageError] = useState(false);
-  const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrl(character.name));
+  const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrlSync(character.name));
+  const [isLoadingImage, setIsLoadingImage] = useState(false);
   
-  // Check for updated images periodically with AniList
+  // Load proper image asynchronously
   useEffect(() => {
-    let attempts = 0;
-    const maxAttempts = 5; // Reduced since AniList is more reliable
+    let mounted = true;
+    setIsLoadingImage(true);
     
-    const interval = setInterval(() => {
-      attempts += 1;
-      const freshImageUrl = getCharacterImageUrl(character.name);
-      
-      if (freshImageUrl !== imageUrl && freshImageUrl !== '/placeholder.svg') {
-        console.log(`🔄 Updating image for ${character.name}: ${freshImageUrl}`);
-        setImageUrl(freshImageUrl);
-        setImageError(false);
+    const loadImage = async () => {
+      try {
+        const properImageUrl = await getCharacterImageUrl(character.name);
+        if (mounted && properImageUrl !== imageUrl) {
+          console.log(`🔄 Updating image for ${character.name}: ${properImageUrl}`);
+          setImageUrl(properImageUrl);
+          setImageError(false);
+        }
+      } catch (error) {
+        console.error(`Failed to load image for ${character.name}:`, error);
+        if (mounted) {
+          setImageError(true);
+        }
+      } finally {
+        if (mounted) {
+          setIsLoadingImage(false);
+        }
       }
-      
-      // Stop checking after max attempts or when we have a real image
-      if (freshImageUrl !== '/placeholder.svg' || attempts >= maxAttempts) {
-        clearInterval(interval);
-      }
-    }, 3000); // Check every 3 seconds
+    };
     
-    return () => clearInterval(interval);
+    loadImage();
+    
+    return () => {
+      mounted = false;
+    };
   }, [character.name, imageUrl]);
   
-  console.log(`🎭 Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
+  console.log(`🎭 Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}, Loading: ${isLoadingImage}`);
 
   return (
     <div 
@@ -53,14 +62,21 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
       className={`glass-card rounded-lg overflow-hidden w-full max-w-sm cursor-pointer transform transition-all duration-500 ${flipped ? 'rotate-y-180' : ''} ${isWinner ? 'animate-pulse-glow z-10' : ''}`}
     >
       <div className="relative aspect-[3/4] overflow-hidden">
-        {/* Character image with AniList fallback */}
+        {/* Loading indicator */}
+        {isLoadingImage && (
+          <div className="absolute inset-0 bg-jjk-dark/80 backdrop-blur-sm flex items-center justify-center z-10">
+            <div className="animate-pulse text-jjk-cyan font-bebas">LOADING...</div>
+          </div>
+        )}
+        
+        {/* Character image with local + API fallback */}
         <div className="absolute inset-0 bg-gradient-to-b from-jjk-purple/20 to-jjk-cyan/20">
           <img 
             src={imageError ? "/placeholder.svg" : imageUrl}
             alt={character.name} 
             className="w-full h-full object-cover object-center"
             onError={(e) => {
-              console.error(`❌ Error loading AniList image for ${character.name}: ${imageUrl}`);
+              console.error(`❌ Error loading image for ${character.name}: ${imageUrl}`);
               if (!imageError) {
                 setImageError(true);
                 const target = e.target as HTMLImageElement;
