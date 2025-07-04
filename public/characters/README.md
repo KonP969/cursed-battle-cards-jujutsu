@@ -64,3 +64,95 @@ The image system is managed by `src/utils/imageUtils.ts` and provides:
 - API fallback mechanisms
 - Comprehensive caching
 - Debug and validation tools
+
+## Current Characters (23 total)
+
+### Original Characters (with proper images):
+- Yuji Itadori
+- Megumi Fushiguro  
+- Nobara Kugisaki
+- Satoru Gojo
+- Sukuna
+- Maki Zenin
+- Toge Inumaki
+- Panda
+
+### New Characters (with temporary placeholder images):
+- Yuta Okkotsu
+- Kento Nanami
+- Mai Zenin
+- Aoi Todo
+- Kasumi Miwa
+- Momo Nishimiya
+- Noritoshi Kamo
+- Kokichi Muta
+- Utahime Iori
+- Shoko Ieiri
+- Masamichi Yaga
+- Jogo
+- Hanami
+- Mahito
+- Dagon
+
+## Image Requirements
+
+- **Format**: JPG
+- **Size**: Recommended 400x600 pixels (3:4 aspect ratio)
+- **Quality**: High quality for best display
+- **Naming**: Use kebab-case (e.g., `yuta-okkotsu.jpg`)
+
+## Updating Character Images
+
+### Method 1: Manual Replacement
+1. Find a high-quality image of the character
+2. Save it with the correct filename (e.g., `yuta-okkotsu.jpg`)
+3. Replace the existing file in this directory
+
+### Method 2: Using the Update Script
+```bash
+node scripts/update-character-images.js "Character Name" "https://image-url.com/image.jpg"
+```
+
+Examples:
+```bash
+node scripts/update-character-images.js "Yuta Okkotsu" "https://example.com/yuta.jpg"
+node scripts/update-character-images.js "Kento Nanami" "https://example.com/nanami.jpg"
+```
+
+## Image Sources
+
+Good sources for character images:
+- Official Jujutsu Kaisen promotional materials
+- High-quality anime screenshots
+- Official character art from MAPPA studio
+- Jujutsu Kaisen Wiki (with proper attribution)
+
+## Fallback System
+
+The application includes a sophisticated image loading system:
+1. **Local images** (this directory) - highest priority
+2. **AniList API** - automatic fallback for missing images
+3. **Placeholder** - final fallback
+
+## TODO: Replace Placeholder Images
+
+The following characters currently use placeholder images (copies of Panda):
+- [ ] Yuta Okkotsu
+- [ ] Kento Nanami
+- [ ] Mai Zenin
+- [ ] Aoi Todo
+- [ ] Kasumi Miwa
+- [ ] Momo Nishimiya
+- [ ] Noritoshi Kamo
+- [ ] Kokichi Muta
+- [ ] Utahime Iori
+- [ ] Shoko Ieiri
+- [ ] Masamichi Yaga
+- [ ] Jogo
+- [ ] Hanami
+- [ ] Mahito
+- [ ] Dagon
+
+## License
+
+Images should be used according to fair use guidelines and proper attribution should be given to original creators.
