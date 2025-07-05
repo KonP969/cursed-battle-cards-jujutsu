@@ -87,7 +87,6 @@ The image system is managed by `src/utils/imageUtils.ts` and provides:
 - Noritoshi Kamo
 - Kokichi Muta
 - Utahime Iori
-- Shoko Ieiri
 - Masamichi Yaga
 - Jogo
 - Hanami
@@ -145,8 +144,7 @@ The following characters currently use placeholder images (copies of Panda):
 - [ ] Momo Nishimiya
 - [ ] Noritoshi Kamo
 - [ ] Kokichi Muta
-- [ ] Utahime Iori
-- [ ] Shoko Ieiri
+- [ ] Utahime Iori  
 - [ ] Masamichi Yaga
 - [ ] Jogo
 - [ ] Hanami

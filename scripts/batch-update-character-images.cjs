@@ -24,7 +24,6 @@ const charactersToUpdate = [
   "Noritoshi Kamo",
   "Kokichi Muta",
   "Utahime Iori",
-  "Shoko Ieiri",
   "Masamichi Yaga",
   "Jogo",
   "Hanami",
@@ -43,7 +42,6 @@ const characterQueryMap = {
   "Noritoshi Kamo": "Noritoshi Kamo",
   "Kokichi Muta": "Koukichi Muta", // Corrected spelling with "ou"
   "Utahime Iori": "Utahime Iori",
-  "Shoko Ieiri": "Shoko Ieiri",
   "Masamichi Yaga": "Masamichi Yaga",
   "Jogo": "Jogo",
   "Hanami": "Hanami",
