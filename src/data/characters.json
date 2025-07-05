@@ -204,18 +204,6 @@
     "bio": "nauczycielka w Szkole Jujutsu w Kioto i czarownik rangi pół-1. Jej technika może wzmacniać przeklętą energię sojuszników, co czyni ją cennym wsparciem w walce."
   },
   {
-    "id": "18",
-    "name": "Shoko Ieiri",
-    "alias": ["Reverse Cursed Technique User"],
-    "grade": "1",
-    "abilities": ["Reverse Cursed Technique", "Medical Treatment", "Cursed Energy Manipulation"],
-    "imageUrl": "/characters/shoko-ieiri.jpg",
-    "power": 50,
-    "defense": 70,
-    "speed": 60,
-    "bio": "Szkolny lekarz w Tokijskim Liceum Jujutsu i jedna z nielicznych osób potrafiących używać odwrotnej przeklętej techniki do leczenia. Była koleżanką z klasy Gojo i Geto."
-  },
-  {
     "id": "19",
     "name": "Masamichi Yaga",
     "alias": ["Cursed Corpse Creator"],
