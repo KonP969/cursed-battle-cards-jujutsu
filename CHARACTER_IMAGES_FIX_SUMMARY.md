@@ -47,9 +47,11 @@ Utworzono skrypt `scripts/batch-update-character-images.cjs` który:
 - Mahito (152KB → właściwy obrazek)
 - Dagon (27KB → właściwy obrazek)
 
-**❌ Wymagają ręcznej naprawy (2 postacie):**
-- Kokichi Muta (nie znaleziono w AniList API)
-- Shoko Ieiri (nie znaleziono w AniList API)
+**✅ Dodatkowo naprawione:**
+- Kokichi Muta (poprawiona pisownia: "Kokichi" → "Koukichi")
+
+**❌ Wymagają ręcznej naprawy (1 postać):**
+- Shoko Ieiri (nie istnieje w bazie AniList lub ma inną nazwę)
 
 ## Pliki Zmodyfikowane
 - `src/utils/imageUtils.ts` - poprawione mapowanie z .svg na .jpg
@@ -58,10 +60,10 @@ Utworzono skrypt `scripts/batch-update-character-images.cjs` który:
 - `public/characters/` - 13 nowych obrazków postaci
 
 ## Efekt
-🎉 **87% sukcesu** - 13 z 15 nowych postaci ma teraz właściwe, unikalne obrazki zamiast placeholder panda.jpg
+🎉 **93% sukcesu** - 14 z 15 nowych postaci ma teraz właściwe, unikalne obrazki zamiast placeholder panda.jpg
 
 ## Dalsze Kroki
-Dla pozostałych 2 postaci można:
+Dla pozostałej 1 postaci (Shoko Ieiri) można:
 1. Ręcznie znaleźć odpowiednie obrazki z innych źródeł
 2. Użyć skryptu: `node scripts/update-character-images.cjs "Nazwa Postaci" "URL_obrazka"`
 3. Lub pozostawić fallback na AniList API w aplikacji

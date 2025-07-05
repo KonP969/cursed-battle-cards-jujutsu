@@ -41,7 +41,7 @@ const characterQueryMap = {
   "Kasumi Miwa": "Kasumi Miwa",
   "Momo Nishimiya": "Momo Nishimiya",
   "Noritoshi Kamo": "Noritoshi Kamo",
-  "Kokichi Muta": "Kokichi Muta",
+  "Kokichi Muta": "Koukichi Muta", // Corrected spelling with "ou"
   "Utahime Iori": "Utahime Iori",
   "Shoko Ieiri": "Shoko Ieiri",
   "Masamichi Yaga": "Masamichi Yaga",
