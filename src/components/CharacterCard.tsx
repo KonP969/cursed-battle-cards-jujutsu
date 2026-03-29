@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Character } from '../types';
 import { t } from '../utils/translation';
 import { getCharacterImageUrl } from '../utils/imageUtils';
@@ -11,77 +11,39 @@ interface CharacterCardProps {
   isWinner?: boolean;
 }
 
-const CharacterCard: React.FC<CharacterCardProps> = ({ 
-  character, 
-  flipped = false, 
+const CharacterCard: React.FC<CharacterCardProps> = ({
+  character,
+  flipped = false,
   onClick,
   showStats = true,
   isWinner = false
 }) => {
   const [imageError, setImageError] = useState(false);
-  const [imageUrl, setImageUrl] = useState(() => getCharacterImageUrl(character.name));
-  
-  // Check for updated images periodically with AniList
-  useEffect(() => {
-    let attempts = 0;
-    const maxAttempts = 5; // Reduced since AniList is more reliable
-    
-    const interval = setInterval(() => {
-      attempts += 1;
-      const freshImageUrl = getCharacterImageUrl(character.name);
-      
-      if (freshImageUrl !== imageUrl && freshImageUrl !== '/placeholder.svg') {
-        console.log(`🔄 Updating image for ${character.name}: ${freshImageUrl}`);
-        setImageUrl(freshImageUrl);
-        setImageError(false);
-      }
-      
-      // Stop checking after max attempts or when we have a real image
-      if (freshImageUrl !== '/placeholder.svg' || attempts >= maxAttempts) {
-        clearInterval(interval);
-      }
-    }, 3000); // Check every 3 seconds
-    
-    return () => clearInterval(interval);
-  }, [character.name, imageUrl]);
-  
-  console.log(`🎭 Rendering CharacterCard for: ${character.name}, Image URL: ${imageUrl}`);
+  const imageUrl = getCharacterImageUrl(character);
 
   return (
-    <div 
-      onClick={onClick} 
+    <div
+      onClick={onClick}
       className={`glass-card rounded-lg overflow-hidden w-full max-w-sm cursor-pointer transform transition-all duration-500 ${flipped ? 'rotate-y-180' : ''} ${isWinner ? 'animate-pulse-glow z-10' : ''}`}
     >
       <div className="relative aspect-[3/4] overflow-hidden">
-        {/* Character image with AniList fallback */}
         <div className="absolute inset-0 bg-gradient-to-b from-jjk-purple/20 to-jjk-cyan/20">
-          <img 
+          <img
             src={imageError ? "/placeholder.svg" : imageUrl}
-            alt={character.name} 
+            alt={character.name}
             className="w-full h-full object-cover object-center"
-            onError={(e) => {
-              console.error(`❌ Error loading AniList image for ${character.name}: ${imageUrl}`);
+            onError={() => {
               if (!imageError) {
                 setImageError(true);
-                const target = e.target as HTMLImageElement;
-                target.src = "/placeholder.svg";
-              }
-            }}
-            onLoad={() => {
-              if (imageUrl !== '/placeholder.svg') {
-                console.log(`✅ Successfully loaded image for ${character.name}`);
-                setImageError(false);
               }
             }}
           />
         </div>
-        
-        {/* Character grade badge */}
+
         <div className="absolute top-2 right-2 px-2 py-1 rounded bg-jjk-dark/80 text-jjk-cyan border border-jjk-cyan/50 font-bebas">
           {t("grade")}: {character.grade}
         </div>
-        
-        {/* Character name banner */}
+
         <div className="absolute bottom-0 left-0 right-0 bg-jjk-dark/80 backdrop-blur-sm px-4 py-3 border-t border-jjk-cyan/30">
           <h3 className="font-bebas text-xl tracking-wider text-jjk-cyan">{character.name}</h3>
           {character.alias && character.alias.length > 0 && (
@@ -89,11 +51,9 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
           )}
         </div>
       </div>
-      
-      {/* Stats and other information */}
+
       {showStats && (
         <div className="p-4 space-y-3">
-          {/* Stats */}
           <div className="space-y-2">
             <div className="flex justify-between items-center">
               <span className="text-xs text-jjk-light/70">{t("power")}</span>
@@ -102,7 +62,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             <div className="w-full bg-jjk-dark/50 rounded-full h-2">
               <div className="stat-bar" style={{ width: `${character.power}%` }}></div>
             </div>
-            
+
             <div className="flex justify-between items-center">
               <span className="text-xs text-jjk-light/70">{t("defense")}</span>
               <span className="text-xs font-semibold text-jjk-cyan">{character.defense}</span>
@@ -110,7 +70,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
             <div className="w-full bg-jjk-dark/50 rounded-full h-2">
               <div className="stat-bar" style={{ width: `${character.defense}%` }}></div>
             </div>
-            
+
             <div className="flex justify-between items-center">
               <span className="text-xs text-jjk-light/70">{t("speed")}</span>
               <span className="text-xs font-semibold text-jjk-cyan">{character.speed}</span>
@@ -119,8 +79,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
               <div className="stat-bar" style={{ width: `${character.speed}%` }}></div>
             </div>
           </div>
-          
-          {/* Abilities */}
+
           <div className="mt-4">
             <h4 className="text-sm font-semibold text-jjk-purple mb-2">{t("abilities")}</h4>
             <div className="flex flex-wrap gap-2">
@@ -131,15 +90,13 @@ const CharacterCard: React.FC<CharacterCardProps> = ({
               ))}
             </div>
           </div>
-          
-          {/* Bio - shortened version */}
+
           <div className="mt-3">
             <p className="text-xs text-jjk-light/80 line-clamp-3">{character.bio}</p>
           </div>
         </div>
       )}
-      
-      {/* Winner indicator */}
+
       {isWinner && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="bg-jjk-dark/80 backdrop-blur-sm px-8 py-4 rounded-lg border border-jjk-cyan shadow-[0_0_30px_rgba(59,245,255,0.6)] transform -rotate-12">

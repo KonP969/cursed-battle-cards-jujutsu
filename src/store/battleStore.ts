@@ -71,30 +71,20 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
   startBattle: () => {
     const { selectedCharA, selectedCharB } = get();
     if (!selectedCharA || !selectedCharB) return;
-    
-    set({ battleInProgress: true });
-    
-    setTimeout(() => {
-      const battleResult = calculateBattleResult(selectedCharA, selectedCharB);
-      
-      const battle: Battle = {
-        id: `battle-${Date.now()}`,
-        charA: selectedCharA,
-        charB: selectedCharB,
-        winnerId: battleResult.winner.id,
-        log: battleResult.log,
-        timestamp: Date.now()
-      };
-      
-      set({
-        battleResult,
-        currentBattle: battle,
-        battleInProgress: false
-      });
-      
-      // Save to history
-      get().saveBattleToHistory(battle);
-    }, 3000); // Simulate battle calculation time
+
+    const battleResult = calculateBattleResult(selectedCharA, selectedCharB);
+
+    const battle: Battle = {
+      id: `battle-${Date.now()}`,
+      charA: selectedCharA,
+      charB: selectedCharB,
+      winnerId: battleResult.winner.id,
+      log: battleResult.log,
+      timestamp: Date.now()
+    };
+
+    set({ battleResult, currentBattle: battle, battleInProgress: false });
+    get().saveBattleToHistory(battle);
   },
   
   resetBattle: () => {

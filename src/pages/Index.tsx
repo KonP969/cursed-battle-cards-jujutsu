@@ -12,13 +12,13 @@ const Index = () => {
   const { selectedCharA, selectedCharB, battleResult, resetBattle } = useBattleStore();
   
   useEffect(() => {
-    // Show welcome toast
     toast({
       title: t("welcome"),
       description: t("welcomeDescription"),
       duration: 5000,
     });
-  }, [toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   
   // Determine which view to show
   const showBattle = selectedCharA && selectedCharB;

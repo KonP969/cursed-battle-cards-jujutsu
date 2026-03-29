@@ -1,111 +1,195 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
+import { Character } from '../types';
 import { t } from "../utils/translation";
 
+type Phase = 'idle' | 'countdown' | 'battle' | 'result';
+
+const BATTLE_DURATION_MS = 30000;
+
+// Pasek HP pojedynczej postaci
+const HpBar = ({
+  character,
+  hp,
+  align,
+}: {
+  character: Character;
+  hp: number;
+  align: 'left' | 'right';
+}) => {
+  const pct = Math.max(0, Math.min(100, hp));
+  const color =
+    pct > 50 ? 'from-green-400 to-green-500' :
+    pct > 25 ? 'from-yellow-400 to-orange-500' :
+               'from-red-500 to-red-700';
+
+  return (
+    <div className={`flex flex-col gap-1 w-full ${align === 'right' ? 'items-end' : 'items-start'}`}>
+      <div className={`flex items-center gap-2 ${align === 'right' ? 'flex-row-reverse' : 'flex-row'}`}>
+        <span className="font-bebas text-sm text-jjk-light tracking-wider">{character.name}</span>
+        <span className="font-bebas text-lg text-jjk-cyan">{hp} HP</span>
+      </div>
+      <div className="w-full bg-jjk-dark/70 rounded-full h-4 border border-white/10 overflow-hidden">
+        <div
+          className={`h-4 rounded-full bg-gradient-to-r ${color} transition-all duration-700 ease-out`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+};
+
 const Battle = () => {
-  const { 
-    selectedCharA, 
+  const {
+    selectedCharA,
     selectedCharB,
     battleResult,
     startBattle,
     resetBattle,
-    battleInProgress
   } = useBattleStore();
-  
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [showLog, setShowLog] = useState(false);
-  const [currentLogIndex, setCurrentLogIndex] = useState(0);
-  
+
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [countdown, setCountdown] = useState(3);
+  const [visibleLogCount, setVisibleLogCount] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const logRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (battleInProgress && countdown === null) {
-      setCountdown(3);
-      
-      const timer = setInterval(() => {
-        setCountdown(prev => {
-          if (prev === null || prev <= 1) {
-            clearInterval(timer);
-            return null;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      
-      return () => clearInterval(timer);
+    if (logRef.current) {
+      logRef.current.scrollTop = logRef.current.scrollHeight;
     }
-  }, [battleInProgress, countdown]);
-  
+  }, [visibleLogCount]);
+
+  const handleStartBattle = () => {
+    startBattle();
+    setPhase('countdown');
+    setCountdown(3);
+    setVisibleLogCount(0);
+    setProgress(0);
+  };
+
+  // Odliczanie 3 → 2 → 1
   useEffect(() => {
-    if (battleResult && !showLog) {
-      setShowLog(true);
-      setCurrentLogIndex(0);
-      
-      const timer = setInterval(() => {
-        setCurrentLogIndex(prev => {
-          if (prev >= battleResult.log.length - 1) {
-            clearInterval(timer);
-            return prev;
-          }
-          return prev + 1;
-        });
-      }, 2000);
-      
-      return () => clearInterval(timer);
+    if (phase !== 'countdown') return;
+    const timer = setTimeout(() => {
+      if (countdown > 1) {
+        setCountdown(c => c - 1);
+      } else {
+        setPhase('battle');
+        setVisibleLogCount(1);
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [phase, countdown]);
+
+  // Stopniowe ujawnianie wpisów
+  useEffect(() => {
+    if (phase !== 'battle' || !battleResult) return;
+    const total = battleResult.log.length;
+    if (visibleLogCount >= total) {
+      setProgress(100);
+      setPhase('result');
+      return;
     }
-  }, [battleResult, showLog]);
-  
-  if (!selectedCharA || !selectedCharB) {
-    return null;
-  }
-  
+    const timer = setTimeout(() => {
+      setVisibleLogCount(c => c + 1);
+      setProgress(Math.round((visibleLogCount / total) * 100));
+    }, BATTLE_DURATION_MS / total);
+    return () => clearTimeout(timer);
+  }, [phase, battleResult, visibleLogCount]);
+
+  if (!selectedCharA || !selectedCharB) return null;
+
+  const isResult   = phase === 'result';
+  const isBattle   = phase === 'battle';
+  const isCountdown = phase === 'countdown';
+  const battleOngoing = isCountdown || isBattle;
+
+  // Bieżące HP z snapshotu (index = visibleLogCount - 1)
+  const snapshots   = battleResult?.hpSnapshots ?? [];
+  const snapIndex   = Math.min(visibleLogCount - 1, snapshots.length - 1);
+  const currentSnap = snapIndex >= 0 ? snapshots[snapIndex] : { hpA: 100, hpB: 100 };
+  const showHpBars  = isBattle || isResult;
+
   return (
     <div className="w-full max-w-5xl mx-auto p-4">
-      {/* Battle header */}
       <h2 className="font-bebas text-4xl md:text-6xl tracking-wider text-center text-jjk-cyan mb-8">
-        {battleResult ? t("battleResults") : t("jujutsuShowdown")}
+        {isResult ? t("battleResults") : t("jujutsuShowdown")}
       </h2>
-      
-      {/* Battle arena */}
+
       <div className="relative">
-        {countdown !== null && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/80 backdrop-blur-sm">
+        {/* Nakładka odliczania */}
+        {isCountdown && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/80 backdrop-blur-sm rounded-lg">
             <span className="font-bebas text-8xl text-jjk-cyan animate-pulse">
               {countdown}
             </span>
           </div>
         )}
-        
-        {/* Characters */}
+
+        {/* Paski HP */}
+        {showHpBars && (
+          <div className="flex flex-col md:flex-row gap-3 md:gap-10 mb-4">
+            <div className="w-full md:w-2/5">
+              <HpBar character={selectedCharA} hp={currentSnap.hpA} align="left" />
+            </div>
+            <div className="hidden md:flex w-20 items-center justify-center">
+              <span className="font-bebas text-lg text-jjk-purple/50">HP</span>
+            </div>
+            <div className="w-full md:w-2/5">
+              <HpBar character={selectedCharB} hp={currentSnap.hpB} align="right" />
+            </div>
+          </div>
+        )}
+
+        {/* Postacie */}
         <div className="flex flex-col md:flex-row gap-4 md:gap-10 items-center justify-center mb-8">
-          <div className={`w-full md:w-2/5 transition-all duration-500 ${battleResult && battleResult.winner.id !== selectedCharA.id ? 'opacity-70 scale-90' : ''}`}>
-            <CharacterCard 
-              character={selectedCharA} 
-              isWinner={battleResult?.winner.id === selectedCharA.id}
+          <div className={`w-full md:w-2/5 transition-all duration-500 ${isResult && battleResult?.winner.id !== selectedCharA.id ? 'opacity-70 scale-90' : ''}`}>
+            <CharacterCard
+              character={selectedCharA}
+              isWinner={isResult && battleResult?.winner.id === selectedCharA.id}
             />
           </div>
-          
+
           <div className="w-20 h-20 flex items-center justify-center">
             <div className="font-bebas text-4xl text-jjk-purple">{t("vs")}</div>
           </div>
-          
-          <div className={`w-full md:w-2/5 transition-all duration-500 ${battleResult && battleResult.winner.id !== selectedCharB.id ? 'opacity-70 scale-90' : ''}`}>
-            <CharacterCard 
-              character={selectedCharB} 
-              isWinner={battleResult?.winner.id === selectedCharB.id}
+
+          <div className={`w-full md:w-2/5 transition-all duration-500 ${isResult && battleResult?.winner.id !== selectedCharB.id ? 'opacity-70 scale-90' : ''}`}>
+            <CharacterCard
+              character={selectedCharB}
+              isWinner={isResult && battleResult?.winner.id === selectedCharB.id}
             />
           </div>
         </div>
-        
-        {/* Battle log */}
-        {showLog && battleResult && (
-          <div className="glass-card p-6 rounded-lg mb-8 max-h-60 overflow-y-auto">
+
+        {/* Pasek postępu walki */}
+        {showHpBars && (
+          <div className="mb-6">
+            <div className="flex justify-between text-xs text-jjk-light/50 mb-1">
+              <span>{t("battleInProgress")}</span>
+              <span>{progress}%</span>
+            </div>
+            <div className="w-full bg-jjk-dark/50 rounded-full h-3">
+              <div
+                className="h-3 rounded-full bg-gradient-to-r from-jjk-cyan to-jjk-purple transition-all duration-500"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Dziennik pojedynku */}
+        {showHpBars && battleResult && visibleLogCount > 0 && (
+          <div ref={logRef} className="glass-card p-6 rounded-lg mb-8 max-h-60 overflow-y-auto">
             <h3 className="font-bebas text-2xl text-jjk-purple mb-4">{t("battleLog")}</h3>
             <div className="space-y-2">
-              {battleResult.log.slice(0, currentLogIndex + 1).map((entry, index) => (
-                <p 
-                  key={index} 
-                  className={`text-sm ${index === currentLogIndex ? 'text-jjk-cyan animate-pulse' : 'text-jjk-light/90'}`}
+              {battleResult.log.slice(0, visibleLogCount).map((entry, index) => (
+                <p
+                  key={index}
+                  className={`text-sm ${index === visibleLogCount - 1 && isBattle ? 'text-jjk-cyan animate-pulse' : 'text-jjk-light/90'}`}
                 >
                   {entry}
                 </p>
@@ -113,27 +197,26 @@ const Battle = () => {
             </div>
           </div>
         )}
-        
-        {/* Battle controls */}
+
+        {/* Przyciski */}
         <div className="flex justify-center mt-8 space-x-4">
-          {!battleResult ? (
-            <button 
-              onClick={startBattle} 
-              disabled={battleInProgress}
-              className="jjk-btn"
-            >
-              {battleInProgress ? t("battleInProgress") : t("beginBattle")}
+          {phase === 'idle' && (
+            <button onClick={handleStartBattle} className="jjk-btn">
+              {t("beginBattle")}
             </button>
-          ) : (
+          )}
+          {battleOngoing && (
+            <button disabled className="jjk-btn opacity-50 cursor-not-allowed">
+              {t("battleInProgress")}
+            </button>
+          )}
+          {isResult && (
             <div className="flex flex-wrap justify-center gap-4">
               <button onClick={resetBattle} className="jjk-btn">
                 {t("newBattle")}
               </button>
-              <button 
-                onClick={() => {
-                  // In a real app, implement sharing functionality
-                  alert('Funkcja udostępniania zostałaby tutaj zaimplementowana.');
-                }} 
+              <button
+                onClick={() => alert('Funkcja udostępniania zostałaby tutaj zaimplementowana.')}
                 className="jjk-btn-alt"
               >
                 {t("shareResult")}

@@ -23,10 +23,16 @@ export interface Battle {
   timestamp: number;
 }
 
+export interface HpSnapshot {
+  hpA: number;
+  hpB: number;
+}
+
 export interface BattleCalculation {
   scoreA: number;
   scoreB: number;
   winner: Character;
   loser: Character;
   log: string[];
+  hpSnapshots: HpSnapshot[];
 }
