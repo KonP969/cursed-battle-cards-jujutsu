@@ -21,6 +21,8 @@ interface RoundState {
   nextAttackMultiplier: number;
 }
 
+const DOMAIN_HP_THRESHOLD = 0.40;
+
 const rollEventType = (
   attacker: Character,
   state: RoundState
@@ -29,7 +31,7 @@ const rollEventType = (
   if (
     !state.attackerUsedDomain &&
     attacker.hasDomainExpansion &&
-    state.attackerHp < 40
+    state.attackerHp < 100 * DOMAIN_HP_THRESHOLD
   ) {
     return 'domain_expansion';
   }
@@ -168,7 +170,6 @@ export const generateBattleLog = (
   // Stats tracking
   let maxDamage = 0;
   let specialAttacksTotal = 0;
-  const domainUsed: Record<string, boolean> = {};
   let domainClash = false;
 
   const multipliers: Record<string, number> = { [charA.id]: 1, [charB.id]: 1 };
@@ -250,7 +251,6 @@ export const generateBattleLog = (
       if (eventType === 'domain_expansion') {
         damage = Math.round(baseDmg * 2.0);
         usedDomain[fighter.char.id] = true;
-        domainUsed[fighter.char.id] = true;
         if (usedDomain[opponent.id]) {
           domainClash = true;
         }
@@ -360,7 +360,7 @@ export const generateBattleLog = (
     domainClash,
     maxDamage,
     specialAttacksTotal,
-    domainExpansionUsed: domainUsed,
+    domainExpansionUsed: { ...usedDomain },
   };
 
   return { log, hpSnapshots, stats };
