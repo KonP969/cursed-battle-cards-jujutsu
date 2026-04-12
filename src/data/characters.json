@@ -9,7 +9,10 @@
     "power": 85,
     "defense": 75,
     "speed": 80,
-    "bio": "Dobroduszny uczeń liceum, który staje się naczyniem dla Sukuny, potężnej klątwy. Dołączył do liceum Jujutsu, aby chronić innych i znaleźć wszystkie palce Sukuny."
+    "bio": "Dobroduszny uczeń liceum, który staje się naczyniem dla Sukuny, potężnej klątwy. Dołączył do liceum Jujutsu, aby chronić innych i znaleźć wszystkie palce Sukuny.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Divergent Fist", "Black Flash", "Sukuna's Techniques"]
   },
   {
     "id": "2",
@@ -21,7 +24,10 @@
     "power": 82,
     "defense": 78,
     "speed": 75,
-    "bio": "Poważny i silny czarownik, który może przyzywać shikigami za pomocą techniki Dziesięciu Cieni. Jest synem Toji Fushiguro i został adoptowany przez klan Zenin."
+    "bio": "Poważny i silny czarownik, który może przyzywać shikigami za pomocą techniki Dziesięciu Cieni. Jest synem Toji Fushiguro i został adoptowany przez klan Zenin.",
+    "hasDomainExpansion": true,
+    "domainName": "Chimera Shadow Garden",
+    "specialTechniques": ["Ten Shadows Technique"]
   },
   {
     "id": "3",
@@ -33,7 +39,10 @@
     "power": 78,
     "defense": 65,
     "speed": 70,
-    "bio": "Pewna siebie czarownica jujutsu pochodząca z prowincji. Używa techniki Słomianej Lalki, która pozwala jej atakować wrogów z dystansu za pomocą gwoździ i młotka."
+    "bio": "Pewna siebie czarownica jujutsu pochodząca z prowincji. Używa techniki Słomianej Lalki, która pozwala jej atakować wrogów z dystansu za pomocą gwoździ i młotka.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Straw Doll Technique", "Resonance", "Hairpin"]
   },
   {
     "id": "4",
@@ -45,7 +54,10 @@
     "power": 100,
     "defense": 100,
     "speed": 100,
-    "bio": "Najpotężniejszy żyjący czarownik jujutsu, Gojo posiada rzadkie połączenie techniki Bezgraniczności i Szóstego Oka. Uczy w Tokijskim Liceum Jujutsu."
+    "bio": "Najpotężniejszy żyjący czarownik jujutsu, Gojo posiada rzadkie połączenie techniki Bezgraniczności i Szóstego Oka. Uczy w Tokijskim Liceum Jujutsu.",
+    "hasDomainExpansion": true,
+    "domainName": "Nieskończona Pustka",
+    "specialTechniques": ["Limitless", "Six Eyes", "Hollow Purple"]
   },
   {
     "id": "5",
@@ -57,7 +69,10 @@
     "power": 98,
     "defense": 95,
     "speed": 95,
-    "bio": "Legendarny przeklęty duch znany jako Król Klątw. Po śmierci jego palce stały się przeklętymi przedmiotami, a spożycie jednego z nich powoduje, że opętuje ciało Yujiego Itadoriego."
+    "bio": "Legendarny przeklęty duch znany jako Król Klątw. Po śmierci jego palce stały się przeklętymi przedmiotami, a spożycie jednego z nich powoduje, że opętuje ciało Yujiego Itadoriego.",
+    "hasDomainExpansion": true,
+    "domainName": "Malevolent Shrine",
+    "specialTechniques": ["Dismantle", "Cleave", "Fire Arrow"]
   },
   {
     "id": "6",
@@ -69,7 +84,10 @@
     "power": 75,
     "defense": 82,
     "speed": 85,
-    "bio": "Urodzona z Niebiańskim Ograniczeniem, które daje jej nadludzkie zdolności fizyczne w zamian za brak przeklętej energii. Jest ekspertką w walce przeklętymi broniami."
+    "bio": "Urodzona z Niebiańskim Ograniczeniem, które daje jej nadludzkie zdolności fizyczne w zamian za brak przeklętej energii. Jest ekspertką w walce przeklętymi broniami.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Weapon Mastery", "Enhanced Physical Prowess", "Cursed Tool Utilization"]
   },
   {
     "id": "7",
@@ -81,7 +99,10 @@
     "power": 70,
     "defense": 65,
     "speed": 75,
-    "bio": "Czarownik jujutsu, który rzadko mówi, ponieważ jego słowa są przepełnione przeklętą energią. Używa fraz związanych z składnikami żywności, aby rzucać swoje techniki."
+    "bio": "Czarownik jujutsu, który rzadko mówi, ponieważ jego słowa są przepełnione przeklętą energią. Używa fraz związanych z składnikami żywności, aby rzucać swoje techniki.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Cursed Speech"]
   },
   {
     "id": "8",
@@ -93,7 +114,10 @@
     "power": 79,
     "defense": 85,
     "speed": 70,
-    "bio": "Nie jest prawdziwą pandą, ale Nagle Zmutowanym Przeklętym Ciałem stworzonym przez Dyrektora Yagę. Posiada trzy rdzenie, które pozwalają mu przełączać się między różnymi formami."
+    "bio": "Nie jest prawdziwą pandą, ale Nagle Zmutowanym Przeklętym Ciałem stworzonym przez Dyrektora Yagę. Posiada trzy rdzenie, które pozwalają mu przełączać się między różnymi formami.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Core Switching", "Gorilla Mode", "Trident Mode"]
   },
   {
     "id": "9",
@@ -105,7 +129,10 @@
     "power": 95,
     "defense": 80,
     "speed": 97,
-    "bio": "Ojciec Megumiego, znany jako Zabójca Czarowników. Urodził się z Niebiańskim Ograniczeniem, które całkowicie pozbawiło go przeklętej energii, ale dało mu nadludzkie zdolności fizyczne."
+    "bio": "Ojciec Megumiego, znany jako Zabójca Czarowników. Urodził się z Niebiańskim Ograniczeniem, które całkowicie pozbawiło go przeklętej energii, ale dało mu nadludzkie zdolności fizyczne.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Heavenly Restriction", "Inverted Spear of Heaven", "Chain of a Thousand Miles"]
   },
   {
     "id": "10",
@@ -117,7 +144,10 @@
     "power": 96,
     "defense": 88,
     "speed": 85,
-    "bio": "Czarownik specjalnego stopnia, który posiada ogromne ilości przeklętej energii. Był związany z przeklętym duchem Riką, a teraz jest jednym z najpotężniejszych czarowników jujutsu."
+    "bio": "Czarownik specjalnego stopnia, który posiada ogromne ilości przeklętej energii. Był związany z przeklętym duchem Riką, a teraz jest jednym z najpotężniejszych czarowników jujutsu.",
+    "hasDomainExpansion": true,
+    "domainName": "Authentic Mutual Love",
+    "specialTechniques": ["Rika", "Copy"]
   },
   {
     "id": "11",
@@ -129,7 +159,10 @@
     "power": 80,
     "defense": 78,
     "speed": 72,
-    "bio": "Były pracownik biurowy, który wrócił do pracy jako czarownik jujutsu. Jego technika Proporcji pozwala mu tworzyć słabe punkty w celu, dzieląc go w stosunku 7:3."
+    "bio": "Były pracownik biurowy, który wrócił do pracy jako czarownik jujutsu. Jego technika Proporcji pozwala mu tworzyć słabe punkty w celu, dzieląc go w stosunku 7:3.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Ratio Technique", "Overtime", "Black Flash"]
   },
   {
     "id": "12",
@@ -141,7 +174,10 @@
     "power": 88,
     "defense": 75,
     "speed": 82,
-    "bio": "Przeklęty duch zrodzony z ludzkiej nienawiści do innych ludzi. Jego technika Bezczynnej Transfiguracji pozwala mu manipulować kształtem dusz, co czyni go niezwykle niebezpiecznym."
+    "bio": "Przeklęty duch zrodzony z ludzkiej nienawiści do innych ludzi. Jego technika Bezczynnej Transfiguracji pozwala mu manipulować kształtem dusz, co czyni go niezwykle niebezpiecznym.",
+    "hasDomainExpansion": true,
+    "domainName": "Self-Embodiment of Perfection",
+    "specialTechniques": ["Idle Transfiguration", "Soul Manipulation"]
   },
   {
     "id": "13",
@@ -153,7 +189,10 @@
     "power": 90,
     "defense": 82,
     "speed": 78,
-    "bio": "Przeklęty duch zrodzony z ludzkiego strachu przed wulkanami i katastrofami naturalnymi. Posiada niezwykłą moc ognia i jest jednym z najpotężniejszych przeklętych duchów."
+    "bio": "Przeklęty duch zrodzony z ludzkiego strachu przed wulkanami i katastrofami naturalnymi. Posiada niezwykłą moc ognia i jest jednym z najpotężniejszych przeklętych duchów.",
+    "hasDomainExpansion": true,
+    "domainName": "Coffin of the Iron Mountain",
+    "specialTechniques": ["Disaster Flames", "Maximum: Meteor"]
   },
   {
     "id": "14",
@@ -165,7 +204,10 @@
     "power": 82,
     "defense": 76,
     "speed": 80,
-    "bio": "Najstarszy z Obrazów Śmierci — hybryd człowieka i przeklętego ducha. Posiada technikę Manipulacji Krwią i jest niezwykle oddanym bratem."
+    "bio": "Najstarszy z Obrazów Śmierci — hybryd człowieka i przeklętego ducha. Posiada technikę Manipulacji Krwią i jest niezwykle oddanym bratem.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Blood Manipulation", "Piercing Blood", "Convergence"]
   },
   {
     "id": "15",
@@ -177,7 +219,10 @@
     "power": 88,
     "defense": 80,
     "speed": 83,
-    "bio": "Ekscentryczny czarownik jujutsu z Kyoto, który uwielbia walkę. Jego technika Boogie Woogie pozwala mu zamieniać miejscami obiekty zawierające przeklętą energię klaśnięciem."
+    "bio": "Ekscentryczny czarownik jujutsu z Kyoto, który uwielbia walkę. Jego technika Boogie Woogie pozwala mu zamieniać miejscami obiekty zawierające przeklętą energię klaśnięciem.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Boogie Woogie", "Black Flash", "Enhanced Physical Strength"]
   },
   {
     "id": "16",
@@ -189,7 +234,10 @@
     "power": 92,
     "defense": 85,
     "speed": 80,
-    "bio": "Były najlepszy przyjaciel Gojo, który stał się zbrodniarzem jujutsu. Jego technika Manipulacji Przeklętymi Duchami pozwala mu pochłaniać i kontrolować przeklęte duchy."
+    "bio": "Były najlepszy przyjaciel Gojo, który stał się zbrodniarzem jujutsu. Jego technika Manipulacji Przeklętymi Duchami pozwala mu pochłaniać i kontrolować przeklęte duchy.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Cursed Spirit Manipulation", "Maximum: Uzumaki", "Domain Amplification"]
   },
   {
     "id": "17",
@@ -201,7 +249,10 @@
     "power": 55,
     "defense": 58,
     "speed": 65,
-    "bio": "Czarowniczka jujutsu z Kyoto, która jest skromna i pracowita. Mimo że uważa się za słabą, posiada umiejętność Prostej Domeny z Nowego Stylu Cienia."
+    "bio": "Czarowniczka jujutsu z Kyoto, która jest skromna i pracowita. Mimo że uważa się za słabą, posiada umiejętność Prostej Domeny z Nowego Stylu Cienia.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["New Shadow Style: Simple Domain", "Batto Sword Drawing"]
   },
   {
     "id": "18",
@@ -213,6 +264,9 @@
     "power": 72,
     "defense": 70,
     "speed": 74,
-    "bio": "Dziedzic klanu Kamo z Kyoto. Używa dziedzicznej techniki Manipulacji Krwią i jest poważnym, odpowiedzialnym czarownikiem, który szanuje tradycje swojego klanu."
+    "bio": "Dziedzic klanu Kamo z Kyoto. Używa dziedzicznej techniki Manipulacji Krwią i jest poważnym, odpowiedzialnym czarownikiem, który szanuje tradycje swojego klanu.",
+    "hasDomainExpansion": false,
+    "domainName": null,
+    "specialTechniques": ["Blood Manipulation", "Slicing Exorcism", "Convergence"]
   }
 ]
