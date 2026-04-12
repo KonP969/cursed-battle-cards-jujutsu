@@ -1,6 +1,6 @@
 
 import { create } from 'zustand';
-import { Character, Battle, BattleCalculation } from '../types';
+import { Character, Battle, BattleCalculation, BattleEventType, BattleStats } from '../types';
 import { calculateBattleResult, getRandomCharacter } from '../utils/battleUtils';
 import characters from '../data/characters.json';
 
@@ -13,12 +13,15 @@ interface BattleStore {
   battleHistory: Battle[];
   isLoading: boolean;
   battleInProgress: boolean;
+  currentEventType: BattleEventType | null;
+  battleStats: BattleStats | null;
   loadCharacters: () => Promise<void>;
   selectRandomCharacter: (slot: 'A' | 'B') => void;
   selectCharacter: (character: Character, slot: 'A' | 'B') => void;
   startBattle: () => void;
   resetBattle: () => void;
   saveBattleToHistory: (battle: Battle) => void;
+  setCurrentEventType: (type: BattleEventType | null) => void;
 }
 
 export const useBattleStore = create<BattleStore>((set, get) => ({
@@ -30,6 +33,8 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
   battleHistory: [],
   isLoading: false,
   battleInProgress: false,
+  currentEventType: null,
+  battleStats: null,
   
   loadCharacters: async () => {
     set({ isLoading: true });
@@ -83,7 +88,13 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       timestamp: Date.now()
     };
 
-    set({ battleResult, currentBattle: battle, battleInProgress: false });
+    set({
+      battleResult,
+      currentBattle: battle,
+      battleInProgress: false,
+      battleStats: battleResult.stats,
+      currentEventType: null,
+    });
     get().saveBattleToHistory(battle);
   },
   
@@ -93,7 +104,9 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       selectedCharB: null,
       currentBattle: null,
       battleResult: null,
-      battleInProgress: false
+      battleInProgress: false,
+      currentEventType: null,
+      battleStats: null,
     });
   },
   
@@ -101,5 +114,9 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
     set((state) => ({
       battleHistory: [battle, ...state.battleHistory].slice(0, 10) // Keep only last 10 battles
     }));
-  }
+  },
+
+  setCurrentEventType: (type) => {
+    set({ currentEventType: type });
+  },
 }));
