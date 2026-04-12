@@ -58,6 +58,7 @@ const Battle = () => {
   const [visibleLogCount, setVisibleLogCount] = useState(0);
   const [progress, setProgress] = useState(0);
   const logRef = useRef<HTMLDivElement>(null);
+  const domainTriggeredAt = useRef<number>(-1);
 
   const [showDomainOverlay, setShowDomainOverlay] = useState(false);
   const [domainAttacker, setDomainAttacker] = useState<Character | null>(null);
@@ -81,6 +82,7 @@ const Battle = () => {
     setCountdown(3);
     setVisibleLogCount(0);
     setProgress(0);
+    domainTriggeredAt.current = -1;
   };
 
   // Odliczanie 3 → 2 → 1
@@ -108,10 +110,11 @@ const Battle = () => {
     }
 
     const currentEvent = battleResult.log[visibleLogCount];
-    if (currentEvent?.type === 'domain_expansion' && !showDomainOverlay) {
+    if (currentEvent?.type === 'domain_expansion' && domainTriggeredAt.current !== visibleLogCount) {
       const attacker = currentEvent.attackerId === selectedCharA?.id ? selectedCharA : selectedCharB;
       const defender = currentEvent.defenderId === selectedCharA?.id ? selectedCharA : selectedCharB;
       if (attacker && defender) {
+        domainTriggeredAt.current = visibleLogCount;
         setDomainAttacker(attacker);
         setDomainDefender(defender);
         setDomainAttackerHp(currentEvent.attackerHpAfter);
@@ -126,7 +129,7 @@ const Battle = () => {
       setProgress(Math.round((visibleLogCount / total) * 100));
     }, delay);
     return () => clearTimeout(timer);
-  }, [phase, battleResult, visibleLogCount, showDomainOverlay, selectedCharA, selectedCharB]);
+  }, [phase, battleResult, visibleLogCount, selectedCharA, selectedCharB]);
 
   if (!selectedCharA || !selectedCharB) return null;
 

@@ -1,7 +1,7 @@
 import React from 'react';
-import { BattleEvent } from '../types';
+import { BattleEvent, BattleEventType } from '../types';
 
-const eventStyles: Record<string, { border: string; bg: string; label: string | null }> = {
+const eventStyles: Record<BattleEventType, { border: string; bg: string; label: string | null }> = {
   normal_attack: {
     border: 'border-l-[#333]',
     bg: 'bg-white/[0.03]',
@@ -35,7 +35,7 @@ interface BattleLogEntryProps {
 }
 
 const BattleLogEntry: React.FC<BattleLogEntryProps> = ({ event, isLatest }) => {
-  const style = eventStyles[event.type] ?? eventStyles.normal_attack;
+  const style = eventStyles[event.type];
   const isDomain = event.type === 'domain_expansion';
 
   return (
