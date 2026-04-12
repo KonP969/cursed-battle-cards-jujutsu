@@ -12,6 +12,9 @@ export interface Character {
   defense: number;
   speed: number;
   bio: string;
+  hasDomainExpansion: boolean;
+  domainName: string | null;
+  specialTechniques: string[];
 }
 
 export interface Battle {
@@ -19,7 +22,7 @@ export interface Battle {
   charA: Character;
   charB: Character;
   winnerId: string;
-  log: string[];
+  log: BattleEvent[];
   timestamp: number;
 }
 
@@ -28,11 +31,38 @@ export interface HpSnapshot {
   hpB: number;
 }
 
+export type BattleEventType =
+  | 'normal_attack'
+  | 'special_attack'
+  | 'counter_attack'
+  | 'cursed_technique'
+  | 'domain_expansion';
+
+export interface BattleEvent {
+  type: BattleEventType;
+  attackerId: string;
+  defenderId: string;
+  damage: number;
+  attackerHpAfter: number;
+  defenderHpAfter: number;
+  techniqueName?: string;
+  text: string;
+}
+
+export interface BattleStats {
+  rounds: number;
+  domainClash: boolean;
+  maxDamage: number;
+  specialAttacksTotal: number;
+  domainExpansionUsed: Record<string, boolean>;
+}
+
 export interface BattleCalculation {
   scoreA: number;
   scoreB: number;
   winner: Character;
   loser: Character;
-  log: string[];
+  log: BattleEvent[];
   hpSnapshots: HpSnapshot[];
+  stats: BattleStats;
 }
