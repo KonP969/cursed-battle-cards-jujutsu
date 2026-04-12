@@ -1,22 +1,5 @@
 
-import { BattleCalculation, Character, HpSnapshot } from "../types";
-
-export const calculateBattleResult = (
-  charA: Character,
-  charB: Character
-): BattleCalculation => {
-  const randomFactorA = 0.85 + Math.random() * 0.3;
-  const randomFactorB = 0.85 + Math.random() * 0.3;
-
-  const scoreA = (charA.power * 1.2 + charA.defense + charA.speed * 0.8) * randomFactorA;
-  const scoreB = (charB.power * 1.2 + charB.defense + charB.speed * 0.8) * randomFactorB;
-
-  const winner = scoreA > scoreB ? charA : charB;
-  const loser  = scoreA > scoreB ? charB : charA;
-  const { log, hpSnapshots } = generateBattleLog(charA, charB, scoreA, scoreB);
-
-  return { scoreA, scoreB, winner, loser, log, hpSnapshots };
-};
+import { BattleCalculation, BattleEvent, BattleEventType, BattleStats, Character, HpSnapshot } from "../types";
 
 // ---------- helpers ----------
 
@@ -27,6 +10,68 @@ const getRandom = <T>(arr: T[]): T | undefined =>
 
 export const getRandomCharacter = (characters: Character[]): Character =>
   pick(characters);
+
+// ---------- round state & event type rolling ----------
+
+interface RoundState {
+  attackerHp: number;
+  defenderHp: number;
+  attackerUsedDomain: boolean;
+  defenderUsedDomain: boolean;
+  nextAttackMultiplier: number;
+}
+
+const rollEventType = (
+  attacker: Character,
+  state: RoundState
+): BattleEventType => {
+  // Domain Expansion: once per fight, HP < 40%, attacker has Domain
+  if (
+    !state.attackerUsedDomain &&
+    attacker.hasDomainExpansion &&
+    state.attackerHp < 40
+  ) {
+    return 'domain_expansion';
+  }
+
+  const roll = Math.random();
+  if (roll < 0.15) return 'cursed_technique';
+  if (roll < 0.35) return 'counter_attack';
+  if (roll < 0.65) return 'special_attack';
+  return 'normal_attack';
+};
+
+// ---------- event text generation ----------
+
+const generateEventText = (
+  type: BattleEventType,
+  attacker: Character,
+  defender: Character,
+  damage: number,
+  defenderHpAfter: number,
+  techniqueName?: string
+): string => {
+  const technique = techniqueName ?? getRandom(attacker.abilities) ?? "Przeklęte Uderzenie";
+  const eff = Math.random();
+  const effect = getTechniqueEffect(eff);
+
+  switch (type) {
+    case 'normal_attack':
+      return `${attacker.name} używa ${technique} — ${effect}! ${defender.name} otrzymuje ${damage} obrażeń. [${defender.name}: ${defenderHpAfter} HP]`;
+
+    case 'special_attack':
+      return `${attacker.name} kanalizuje energię przekleństwa — ${technique}! ${effect}! ${defender.name} otrzymuje ${damage} obrażeń. [${defender.name}: ${defenderHpAfter} HP]`;
+
+    case 'counter_attack':
+      return `${defender.name} atakuje, ale ${attacker.name} wyczuwa ruch i kontratakuje ${technique}! ${effect}! ${defender.name} otrzymuje ${damage} obrażeń. [${defender.name}: ${defenderHpAfter} HP]`;
+
+    case 'cursed_technique':
+      return `${attacker.name} skupia przeklętą energię — ${technique} wzmacnia kolejny cios. Moc przekleństwa gęstnieje wokół ciała.`;
+
+    case 'domain_expansion':
+      return `${attacker.name} otwiera ${attacker.domainName ?? "Domenę"}. Przestrzeń zmienia się. ${defender.name} nie jest w stanie uciec — traci ${damage} obrażeń. [${defender.name}: ${defenderHpAfter} HP]`;
+  }
+};
 
 // ---------- opisowe efekty technik ----------
 
@@ -98,97 +143,242 @@ export const generateBattleLog = (
   charB: Character,
   scoreA: number,
   scoreB: number
-): { log: string[]; hpSnapshots: HpSnapshot[] } => {
-  const log: string[] = [];
+): { log: BattleEvent[]; hpSnapshots: HpSnapshot[]; stats: BattleStats } => {
+  const log: BattleEvent[] = [];
   const hpSnapshots: HpSnapshot[] = [];
   const winner = scoreA > scoreB ? charA : charB;
-  const loser  = scoreA > scoreB ? charB : charA;
+  const loser = scoreA > scoreB ? charB : charA;
 
-  // HP
   let hpA = 100;
   let hpB = 100;
 
   const snap = () => hpSnapshots.push({ hpA, hpB });
 
-  const getHp   = (c: Character) => c.id === charA.id ? hpA : hpB;
+  const getHp = (c: Character) => c.id === charA.id ? hpA : hpB;
+  const setHp = (c: Character, val: number) => {
+    if (c.id === charA.id) hpA = val;
+    else hpB = val;
+  };
   const applyDmg = (target: Character, dmg: number, keepAlive = false) => {
     const floor = keepAlive ? 1 : 0;
-    if (target.id === charA.id) hpA = Math.max(floor, hpA - dmg);
-    else                        hpB = Math.max(floor, hpB - dmg);
+    const current = getHp(target);
+    setHp(target, Math.max(floor, current - dmg));
   };
 
-  // Intro
-  log.push(`⚔️ Pojedynek rozpoczyna się pomiędzy ${charA.name} a ${charB.name}!`);
-  snap();
-  log.push(`❤️  ${charA.name}: 100 HP  |  ${charB.name}: 100 HP`);
+  // Stats tracking
+  let maxDamage = 0;
+  let specialAttacksTotal = 0;
+  const domainUsed: Record<string, boolean> = {};
+  let domainClash = false;
+
+  const multipliers: Record<string, number> = { [charA.id]: 1, [charB.id]: 1 };
+  const usedDomain: Record<string, boolean> = { [charA.id]: false, [charB.id]: false };
+
+  // Intro events
+  log.push({
+    type: 'normal_attack',
+    attackerId: charA.id,
+    defenderId: charB.id,
+    damage: 0,
+    attackerHpAfter: 100,
+    defenderHpAfter: 100,
+    text: `⚔️ Pojedynek rozpoczyna się pomiędzy ${charA.name} a ${charB.name}!`,
+  });
   snap();
 
-  // Kolejność ataków wg szybkości
+  log.push({
+    type: 'normal_attack',
+    attackerId: charA.id,
+    defenderId: charB.id,
+    damage: 0,
+    attackerHpAfter: 100,
+    defenderHpAfter: 100,
+    text: `❤️  ${charA.name}: 100 HP  |  ${charB.name}: 100 HP`,
+  });
+  snap();
+
+  // Fighter order by speed
   const fighters = [
     { char: charA, isWinner: charA.id === winner.id },
     { char: charB, isWinner: charB.id === winner.id },
   ].sort((a, b) => b.char.speed - a.char.speed);
 
-  const exchanges = 4 + Math.floor(Math.random() * 3); // 4–6 wymian
+  const exchanges = 4 + Math.floor(Math.random() * 3); // 4–6
+  const mainExchanges = exchanges - 1;
 
-  // Budżet obrażeń: przegrywający traci 100 HP, wygrywający 55–80 HP
-  const loserTotalDmg  = 100;
+  const loserTotalDmg = 100;
   const winnerTotalDmg = 55 + Math.floor(Math.random() * 26);
+  const winnerDmgPerHit = Math.max(6, Math.floor((loserTotalDmg * 0.78) / mainExchanges));
+  const loserDmgPerHit = Math.max(4, Math.floor((winnerTotalDmg * 0.78) / mainExchanges));
 
-  const mainExchanges   = exchanges - 1;
-  const winnerDmgPerHit = Math.max(6, Math.floor((loserTotalDmg  * 0.78) / mainExchanges));
-  const loserDmgPerHit  = Math.max(4, Math.floor((winnerTotalDmg * 0.78) / mainExchanges));
-
-  // Główne wymiany ciosów
   for (let i = 0; i < mainExchanges; i++) {
     for (const fighter of fighters) {
       const opponent = fighter.char.id === charA.id ? charB : charA;
-      const ability   = getRandom(fighter.char.abilities) ?? "Przeklęte Uderzenie";
-      const eff       = Math.random();
-      const effect    = getTechniqueEffect(eff);
-      const baseDmg   = fighter.isWinner ? winnerDmgPerHit : loserDmgPerHit;
-      const damage    = Math.max(3, baseDmg + Math.floor(Math.random() * 7) - 3);
+      const baseDmg = fighter.isWinner ? winnerDmgPerHit : loserDmgPerHit;
+
+      const state: RoundState = {
+        attackerHp: getHp(fighter.char),
+        defenderHp: getHp(opponent),
+        attackerUsedDomain: usedDomain[fighter.char.id],
+        defenderUsedDomain: usedDomain[opponent.id],
+        nextAttackMultiplier: multipliers[fighter.char.id],
+      };
+
+      const eventType = rollEventType(fighter.char, state);
+
+      if (eventType === 'cursed_technique') {
+        multipliers[fighter.char.id] = 1.5;
+        const technique = getRandom(fighter.char.specialTechniques) ?? getRandom(fighter.char.abilities) ?? "Przeklęta Technika";
+        log.push({
+          type: 'cursed_technique',
+          attackerId: fighter.char.id,
+          defenderId: opponent.id,
+          damage: 0,
+          attackerHpAfter: getHp(fighter.char),
+          defenderHpAfter: getHp(opponent),
+          techniqueName: technique,
+          text: generateEventText('cursed_technique', fighter.char, opponent, 0, getHp(opponent), technique),
+        });
+        snap();
+        continue;
+      }
+
+      let damage = Math.max(3, baseDmg + Math.floor(Math.random() * 7) - 3);
+      damage = Math.round(damage * multipliers[fighter.char.id]);
+      multipliers[fighter.char.id] = 1;
+
+      if (eventType === 'domain_expansion') {
+        damage = Math.round(baseDmg * 2.0);
+        usedDomain[fighter.char.id] = true;
+        domainUsed[fighter.char.id] = true;
+        if (usedDomain[opponent.id]) {
+          domainClash = true;
+        }
+      }
+
+      if (eventType === 'special_attack') {
+        specialAttacksTotal++;
+      }
+
+      if (damage > maxDamage) maxDamage = damage;
 
       applyDmg(opponent, damage, !fighter.isWinner);
-      const opHp = getHp(opponent);
+      const defHpAfter = getHp(opponent);
 
-      const emoji = fighter.isWinner ? "⚡" : "💢";
-      log.push(
-        `${emoji} ${fighter.char.name} używa ${ability} — ${effect}! ` +
-        `${opponent.name} otrzymuje ${damage} obrażeń. [${opponent.name}: ${opHp} HP]`
-      );
+      const technique = eventType === 'domain_expansion'
+        ? fighter.char.domainName ?? "Domena"
+        : eventType === 'special_attack'
+          ? getRandom(fighter.char.specialTechniques) ?? getRandom(fighter.char.abilities) ?? "Specjalna Technika"
+          : getRandom(fighter.char.abilities) ?? "Przeklęte Uderzenie";
+
+      log.push({
+        type: eventType,
+        attackerId: fighter.char.id,
+        defenderId: opponent.id,
+        damage,
+        attackerHpAfter: getHp(fighter.char),
+        defenderHpAfter: defHpAfter,
+        techniqueName: technique,
+        text: generateEventText(eventType, fighter.char, opponent, damage, defHpAfter, technique),
+      });
       snap();
     }
   }
 
-  // Desperacki ostatni atak przegrywającego
+  // Desperate last attack from loser
   const loserAbility = getRandom(loser.abilities) ?? "Ostatni Atak";
   const desperateDmg = Math.max(4, loserDmgPerHit + Math.floor(Math.random() * 9) - 3);
   applyDmg(winner, desperateDmg, true);
-  const winnerHpAfterLast = getHp(winner);
-  log.push(
-    `💥 ${loser.name} — z krwią w oczach — szarżuje z ${loserAbility}! ` +
-    `${winner.name} otrzymuje ${desperateDmg} obrażeń. [${winner.name}: ${winnerHpAfterLast} HP]`
-  );
+  if (desperateDmg > maxDamage) maxDamage = desperateDmg;
+  log.push({
+    type: 'special_attack',
+    attackerId: loser.id,
+    defenderId: winner.id,
+    damage: desperateDmg,
+    attackerHpAfter: getHp(loser),
+    defenderHpAfter: getHp(winner),
+    techniqueName: loserAbility,
+    text: `💥 ${loser.name} — z krwią w oczach — szarżuje z ${loserAbility}! ${winner.name} otrzymuje ${desperateDmg} obrażeń. [${winner.name}: ${getHp(winner)} HP]`,
+  });
+  snap();
+  specialAttacksTotal++;
+
+  // Focus before final blow
+  log.push({
+    type: 'normal_attack',
+    attackerId: winner.id,
+    defenderId: loser.id,
+    damage: 0,
+    attackerHpAfter: getHp(winner),
+    defenderHpAfter: getHp(loser),
+    text: `🌑 ${winner.name} skupia resztki przeklętej energii... Atmosfera gęstnieje.`,
+  });
   snap();
 
-  // Skupienie przed ostatecznym ciosem
-  const finalAbility     = getRandom(winner.abilities) ?? "Ostateczna Technika";
+  // Final blow
+  const finalAbility = getRandom(winner.abilities) ?? "Ostateczna Technika";
   const remainingLoserHp = getHp(loser);
-  log.push(`🌑 ${winner.name} skupia resztki przeklętej energii... Atmosfera gęstnieje.`);
-  snap();
-
-  // Ostateczny cios
   applyDmg(loser, remainingLoserHp);
-  const winnerFinalHp = getHp(winner);
-  log.push(generateFinalBlow(winner, loser, finalAbility, remainingLoserHp));
+  if (remainingLoserHp > maxDamage) maxDamage = remainingLoserHp;
+  log.push({
+    type: 'special_attack',
+    attackerId: winner.id,
+    defenderId: loser.id,
+    damage: remainingLoserHp,
+    attackerHpAfter: getHp(winner),
+    defenderHpAfter: 0,
+    techniqueName: finalAbility,
+    text: generateFinalBlow(winner, loser, finalAbility, remainingLoserHp),
+  });
+  snap();
+  specialAttacksTotal++;
+
+  log.push({
+    type: 'normal_attack',
+    attackerId: winner.id,
+    defenderId: loser.id,
+    damage: 0,
+    attackerHpAfter: getHp(winner),
+    defenderHpAfter: 0,
+    text: `💀 ${loser.name} pada! 0 HP. ${winner.name} kończy walkę z ${getHp(winner)} HP.`,
+  });
   snap();
 
-  log.push(`💀 ${loser.name} pada! 0 HP. ${winner.name} kończy walkę z ${winnerFinalHp} HP.`);
+  log.push({
+    type: 'normal_attack',
+    attackerId: winner.id,
+    defenderId: loser.id,
+    damage: 0,
+    attackerHpAfter: getHp(winner),
+    defenderHpAfter: 0,
+    text: generatePostBattleScene(winner, loser),
+  });
   snap();
 
-  log.push(generatePostBattleScene(winner, loser));
-  snap();
+  const stats: BattleStats = {
+    rounds: exchanges,
+    domainClash,
+    maxDamage,
+    specialAttacksTotal,
+    domainExpansionUsed: domainUsed,
+  };
 
-  return { log, hpSnapshots };
+  return { log, hpSnapshots, stats };
+};
+
+export const calculateBattleResult = (
+  charA: Character,
+  charB: Character
+): BattleCalculation => {
+  const randomFactorA = 0.85 + Math.random() * 0.3;
+  const randomFactorB = 0.85 + Math.random() * 0.3;
+
+  const scoreA = (charA.power * 1.2 + charA.defense + charA.speed * 0.8) * randomFactorA;
+  const scoreB = (charB.power * 1.2 + charB.defense + charB.speed * 0.8) * randomFactorB;
+
+  const winner = scoreA > scoreB ? charA : charB;
+  const loser = scoreA > scoreB ? charB : charA;
+  const { log, hpSnapshots, stats } = generateBattleLog(charA, charB, scoreA, scoreB);
+
+  return { scoreA, scoreB, winner, loser, log, hpSnapshots, stats };
 };
