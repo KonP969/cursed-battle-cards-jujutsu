@@ -1,7 +1,10 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useBattleStore } from '../store/battleStore';
 import CharacterCard from './CharacterCard';
+import BattleLogEntry from './BattleLogEntry';
+import BattleResults from './BattleResults';
+import DomainExpansionOverlay from './DomainExpansionOverlay';
 import { Character } from '../types';
 import { t } from "../utils/translation";
 
@@ -56,6 +59,16 @@ const Battle = () => {
   const [progress, setProgress] = useState(0);
   const logRef = useRef<HTMLDivElement>(null);
 
+  const [showDomainOverlay, setShowDomainOverlay] = useState(false);
+  const [domainAttacker, setDomainAttacker] = useState<Character | null>(null);
+  const [domainDefender, setDomainDefender] = useState<Character | null>(null);
+  const [domainAttackerHp, setDomainAttackerHp] = useState(0);
+  const [domainDefenderHp, setDomainDefenderHp] = useState(0);
+
+  const handleDomainComplete = useCallback(() => {
+    setShowDomainOverlay(false);
+  }, []);
+
   useEffect(() => {
     if (logRef.current) {
       logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -84,7 +97,7 @@ const Battle = () => {
     return () => clearTimeout(timer);
   }, [phase, countdown]);
 
-  // Stopniowe ujawnianie wpisów
+  // Stopniowe ujawnianie wpisów + Domain overlay trigger
   useEffect(() => {
     if (phase !== 'battle' || !battleResult) return;
     const total = battleResult.log.length;
@@ -93,12 +106,27 @@ const Battle = () => {
       setPhase('result');
       return;
     }
+
+    const currentEvent = battleResult.log[visibleLogCount];
+    if (currentEvent?.type === 'domain_expansion' && !showDomainOverlay) {
+      const attacker = currentEvent.attackerId === selectedCharA?.id ? selectedCharA : selectedCharB;
+      const defender = currentEvent.defenderId === selectedCharA?.id ? selectedCharA : selectedCharB;
+      if (attacker && defender) {
+        setDomainAttacker(attacker);
+        setDomainDefender(defender);
+        setDomainAttackerHp(currentEvent.attackerHpAfter);
+        setDomainDefenderHp(currentEvent.defenderHpAfter);
+        setShowDomainOverlay(true);
+      }
+    }
+
+    const delay = showDomainOverlay ? 3200 : BATTLE_DURATION_MS / total;
     const timer = setTimeout(() => {
       setVisibleLogCount(c => c + 1);
       setProgress(Math.round((visibleLogCount / total) * 100));
-    }, BATTLE_DURATION_MS / total);
+    }, delay);
     return () => clearTimeout(timer);
-  }, [phase, battleResult, visibleLogCount]);
+  }, [phase, battleResult, visibleLogCount, showDomainOverlay, selectedCharA, selectedCharB]);
 
   if (!selectedCharA || !selectedCharB) return null;
 
@@ -186,13 +214,12 @@ const Battle = () => {
           <div ref={logRef} className="glass-card p-6 rounded-lg mb-8 max-h-60 overflow-y-auto">
             <h3 className="font-bebas text-2xl text-jjk-purple mb-4">{t("battleLog")}</h3>
             <div className="space-y-2">
-              {battleResult.log.slice(0, visibleLogCount).map((entry, index) => (
-                <p
+              {battleResult.log.slice(0, visibleLogCount).map((event, index) => (
+                <BattleLogEntry
                   key={index}
-                  className={`text-sm ${index === visibleLogCount - 1 && isBattle ? 'text-jjk-cyan animate-pulse' : 'text-jjk-light/90'}`}
-                >
-                  {entry}
-                </p>
+                  event={event}
+                  isLatest={index === visibleLogCount - 1 && isBattle}
+                />
               ))}
             </div>
           </div>
@@ -210,21 +237,33 @@ const Battle = () => {
               {t("battleInProgress")}
             </button>
           )}
-          {isResult && (
-            <div className="flex flex-wrap justify-center gap-4">
-              <button onClick={resetBattle} className="jjk-btn">
-                {t("newBattle")}
-              </button>
-              <button
-                onClick={() => alert('Funkcja udostępniania zostałaby tutaj zaimplementowana.')}
-                className="jjk-btn-alt"
-              >
-                {t("shareResult")}
-              </button>
-            </div>
+          {isResult && battleResult && (
+            <BattleResults
+              winner={battleResult.winner}
+              loser={battleResult.loser}
+              winnerHp={battleResult.winner.id === selectedCharA?.id ? currentSnap.hpA : currentSnap.hpB}
+              stats={battleResult.stats}
+              onNewBattle={() => {
+                setPhase('idle');
+                setVisibleLogCount(0);
+                setProgress(0);
+              }}
+              onReset={resetBattle}
+            />
           )}
         </div>
       </div>
+
+      {/* Domain Expansion Overlay */}
+      {showDomainOverlay && domainAttacker && domainDefender && (
+        <DomainExpansionOverlay
+          attacker={domainAttacker}
+          defender={domainDefender}
+          attackerHp={domainAttackerHp}
+          defenderHp={domainDefenderHp}
+          onComplete={handleDomainComplete}
+        />
+      )}
     </div>
   );
 };
