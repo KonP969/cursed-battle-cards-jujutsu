@@ -110,7 +110,19 @@ export default {
 				'float': {
 					'0%, 100%': { transform: 'translateY(0)' },
 					'50%': { transform: 'translateY(-10px)' }
-				}
+				},
+				'domain-shake': {
+					'0%, 100%': { transform: 'translateX(0) translateY(0)' },
+					'10%': { transform: 'translateX(-8px) translateY(2px)' },
+					'20%': { transform: 'translateX(8px) translateY(-2px)' },
+					'30%': { transform: 'translateX(-6px) translateY(4px)' },
+					'40%': { transform: 'translateX(6px) translateY(-4px)' },
+					'50%': { transform: 'translateX(-4px) translateY(2px)' },
+					'60%': { transform: 'translateX(4px) translateY(-2px)' },
+					'70%': { transform: 'translateX(-2px) translateY(1px)' },
+					'80%': { transform: 'translateX(2px) translateY(-1px)' },
+					'90%': { transform: 'translateX(-1px) translateY(0)' },
+				},
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
@@ -118,7 +130,8 @@ export default {
 				'flip': 'flip 1s ease-in-out',
 				'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
 				'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
-				'float': 'float 6s ease-in-out infinite'
+				'float': 'float 6s ease-in-out infinite',
+				'domain-shake': 'domain-shake 0.6s cubic-bezier(.36,.07,.19,.97) both',
 			},
 			backgroundImage: {
 				'gradient-jjk': 'linear-gradient(135deg, rgba(59, 245, 255, 0.2), rgba(199, 125, 255, 0.2))',
