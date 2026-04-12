@@ -52,5 +52,29 @@ export const translations = {
   speed: "Szybkość",
   abilities: "Zdolności",
   grade: "Stopień",
-  winner: "ZWYCIĘZCA"
+  winner: "ZWYCIĘZCA",
+
+  // Battle Event Labels
+  specialAttack: "⚡ SPECJALNY ATAK",
+  counterAttack: "↩ COUNTER-ATAK",
+  cursedTechnique: "✦ TECHNIKA PRZEKLEŃSTWA",
+  domainExpansion: "✦ ✦ ✦ DOMAIN EXPANSION ✦ ✦ ✦",
+
+  // Results Screen
+  victory: "ZWYCIĘSTWO",
+  defeated: "Pokonany",
+  winnerLabel: "ZWYCIĘZCA",
+  hpRemaining: "HP pozostałe",
+  battleStats: "STATYSTYKI WALKI",
+  rounds: "RUNDY",
+  domainClash: "DOMAIN CLASH",
+  maxDamage: "MAX OBRAŻENIA",
+  specialAttacks: "SPECIAL ATAKI",
+  selectFightersBtn: "↩ Wybierz postacie",
+  fightAgain: "⚔ Walcz ponownie",
+  shareResultBtn: "📤 Udostępnij wynik",
+  copiedToClipboard: "Skopiowano do schowka!",
+
+  // Domain Expansion Overlay
+  domainExpansionTitle: "DOMAIN EXPANSION",
 }
