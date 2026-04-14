@@ -95,9 +95,3 @@ Event probabilities per round (checked in priority order):
 
 **Domain Expansion damage:** base × 2.0  
 **Cursed Technique:** no immediate damage — next attack deals ×1.5
-
----
-
-## License
-
-MIT
