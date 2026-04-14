@@ -1,73 +1,103 @@
-# Welcome to your Lovable project
+# Cursed Battle Cards — Jujutsu Kaisen
 
-## Project info
+A cinematic card battle simulator set in the Jujutsu Kaisen universe. Pick two cursed sorcerers, watch the fight unfold round by round, and witness Domain Expansions tear through the battlefield.
 
-**URL**: https://lovable.dev/projects/e19d3d08-c34e-401a-bc97-d5103d6576bc
+![Tech Stack](https://img.shields.io/badge/React_18-TypeScript-blue) ![Vite](https://img.shields.io/badge/Vite-5-purple) ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3-cyan)
 
-## How can I edit this code?
+---
 
-There are several ways of editing your application.
+## Features
 
-**Use Lovable**
+- **18 characters** from the JJK universe, each with unique stats and techniques
+- **Structured battle events** — every round is one of 5 typed events rendered differently in the log:
+  - `normal_attack` — standard hit
+  - `special_attack` — character-specific technique (⚡)
+  - `counter_attack` — reversal blow (↩)
+  - `cursed_technique` — buff that amplifies the next attack (✦)
+  - `domain_expansion` — fullscreen cinematic overlay, triggers once per fight when HP drops below 40%
+- **Domain Expansion overlay** — darkened fullscreen takeover with character names, HP bars, and a screen-shake effect
+- **Results screen** — winner card with gold glow, loser in grayscale, battle stats (rounds, max damage, special attacks, domain clash)
+- **Web Share API** — share the battle result directly from the results screen (falls back to clipboard copy)
+- Round-by-round animated log playback with 800ms delay per event
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/e19d3d08-c34e-401a-bc97-d5103d6576bc) and start prompting.
+---
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech Stack
 
-**Use your preferred IDE**
+| Layer | Technology |
+|---|---|
+| Framework | React 18 |
+| Language | TypeScript |
+| Build tool | Vite 5 (SWC) |
+| Styling | Tailwind CSS 3 |
+| UI components | shadcn/ui |
+| State management | Zustand |
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+---
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Getting Started
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# Clone the repo
+git clone https://github.com/your-username/cursed-battle-cards-jujutsu.git
+cd cursed-battle-cards-jujutsu
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Install dependencies
+npm install
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start dev server (http://localhost:8080)
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+```sh
+# Production build
+npm run build
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+---
 
-**Use GitHub Codespaces**
+## Project Structure
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```
+src/
+├── components/
+│   ├── Battle.tsx               # Main battle screen + log playback
+│   ├── BattleLogEntry.tsx       # Per-event log entry with type-specific styling
+│   ├── BattleResults.tsx        # Results screen with stats and share button
+│   ├── CharacterCard.tsx        # Character selection card
+│   ├── DomainExpansionOverlay.tsx  # Fullscreen Domain Expansion cinematic
+│   └── ...
+├── data/
+│   └── characters.json          # 18 characters with stats, techniques, domain info
+├── store/
+│   └── battleStore.ts           # Zustand store for battle state
+├── types/
+│   └── index.ts                 # BattleEvent, BattleEventType, BattleStats, Character
+├── utils/
+│   └── battleUtils.ts           # Battle log generator (rollEventType, domain logic)
+└── translations/
+    └── pl.ts                    # Polish UI strings
+```
 
-## What technologies are used for this project?
+---
 
-This project is built with:
+## Battle Mechanics
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Event probabilities per round (checked in priority order):
 
-## How can I deploy this project?
+| Event | Chance | Condition |
+|---|---|---|
+| `domain_expansion` | 1× per fight | HP < 40% + `hasDomainExpansion: true` |
+| `counter_attack` | ~20% | — |
+| `special_attack` | ~30% | — |
+| `cursed_technique` | ~15% | sets `nextAttackMultiplier = 1.5` |
+| `normal_attack` | fallback | always available |
 
-Simply open [Lovable](https://lovable.dev/projects/e19d3d08-c34e-401a-bc97-d5103d6576bc) and click on Share -> Publish.
+**Domain Expansion damage:** base × 2.0  
+**Cursed Technique:** no immediate damage — next attack deals ×1.5
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
+## License
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+MIT
