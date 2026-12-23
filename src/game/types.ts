@@ -29,6 +29,8 @@ export interface FighterDef {
   defense: number;
   speed: number;
   bio: string;
+  /** Character art (AniList CDN). The talisman falls back to its kanji if it fails to load. */
+  portrait: string;
   kit: Kit;
 }
 

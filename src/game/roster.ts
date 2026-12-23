@@ -4,6 +4,7 @@ import type { FighterDef } from "./types";
 export const ROSTER: readonly FighterDef[] = [
   {
     "id": "1",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png",
     "name": "Yuji Itadori",
     "epithet": "Tygrys Zachodu",
     "grade": "Specjalny",
@@ -24,6 +25,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "2",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png",
     "name": "Megumi Fushiguro",
     "epithet": "Dziesięć Cieni",
     "grade": "Stopień 2",
@@ -44,6 +46,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "3",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b133700-f6sOO3TcgLV6.png",
     "name": "Nobara Kugisaki",
     "epithet": "Młot i Gwoździe",
     "grade": "Stopień 3",
@@ -64,6 +67,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "4",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
     "name": "Satoru Gojo",
     "epithet": "Najsilniejszy",
     "grade": "Specjalny",
@@ -84,6 +88,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "5",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b133701-rCQuDpHr3UZL.png",
     "name": "Sukuna",
     "epithet": "Król Klątw",
     "grade": "Specjalny",
@@ -104,6 +109,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "6",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b134167-5TCytk45YByD.png",
     "name": "Maki Zenin",
     "epithet": "Niebiańskie Ograniczenie",
     "grade": "Stopień 3",
@@ -124,6 +130,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "7",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b157115-kdhRYQdVhH95.png",
     "name": "Toge Inumaki",
     "epithet": "Mowa Przeklęta",
     "grade": "Stopień 3",
@@ -144,6 +151,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "8",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b137974-9qnK3DPrvLKh.jpg",
     "name": "Panda",
     "epithet": "Rdzeń Goryla",
     "grade": "Stopień 3",
@@ -164,6 +172,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "9",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b162722-btzdghBizxKS.jpg",
     "name": "Toji Fushiguro",
     "epithet": "Zabójca Czarowników",
     "grade": "Poza skalą",
@@ -184,6 +193,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "10",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b129571-GHJk7gviHOOw.jpg",
     "name": "Yuta Okkotsu",
     "epithet": "Uczeń Specjalny",
     "grade": "Specjalny",
@@ -204,6 +214,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "11",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b133704-8wLTGjc234q2.png",
     "name": "Kento Nanami",
     "epithet": "Stosunek 7:3",
     "grade": "Stopień 1",
@@ -224,6 +235,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "12",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b133702-Y7JRG5vAvjIL.png",
     "name": "Mahito",
     "epithet": "Kształt Duszy",
     "grade": "Specjalny",
@@ -244,6 +256,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "13",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b156991-niYjdp9CxO4w.png",
     "name": "Jogo",
     "epithet": "Klątwa Ziemi",
     "grade": "Specjalny",
@@ -264,6 +277,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "14",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png",
     "name": "Choso",
     "epithet": "Śmierć Płodu",
     "grade": "Stopień 1",
@@ -284,6 +298,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "15",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b137975-6TH7PiLWJaqy.png",
     "name": "Aoi Todo",
     "epithet": "Brat z Kiotu",
     "grade": "Stopień 1",
@@ -304,6 +319,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "16",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b133699-FCnXaISgazAi.png",
     "name": "Suguru Geto",
     "epithet": "Mistrz Klątw",
     "grade": "Specjalny",
@@ -324,6 +340,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "17",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b156848-Rf0tuoQCNyZV.png",
     "name": "Kasumi Miwa",
     "epithet": "Nowy Cień",
     "grade": "Stopień 3",
@@ -344,6 +361,7 @@ export const ROSTER: readonly FighterDef[] = [
   },
   {
     "id": "18",
+    "portrait": "https://s4.anilist.co/file/anilistcdn/character/large/b157866-UWDtYBoG71PD.png",
     "name": "Noritoshi Kamo",
     "epithet": "Dziedzic Kamo",
     "grade": "Stopień 2",

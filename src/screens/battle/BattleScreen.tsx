@@ -327,7 +327,7 @@ function Fighter({ f, side, hurt, lunge, popups }: { f: FighterState; side: Side
     <div
       className={clsx(
         "absolute h-[min(30vh,230px)] aspect-[3/5] transition-transform duration-200 ease-out",
-        enemy ? "right-[6%] top-0" : "bottom-0 left-[6%]",
+        enemy ? "right-[6%] top-3" : "bottom-0 left-[6%]",
         lunge && (enemy ? "-translate-x-6 translate-y-4" : "translate-x-6 -translate-y-4"),
       )}
     >
