@@ -1,7 +1,9 @@
 import { DEFAULT_MODS } from "./engine";
 import { isFighterId, STARTER_IDS } from "./roster";
 import { FLOORS, isBoonId, type RunState } from "./tower";
-import type { Mods } from "./types";
+import type { Mods, MoveId } from "./types";
+
+const MOVES: ReadonlySet<unknown> = new Set<MoveId>(["strike", "technique", "guard", "focus", "domain", "ultimate", "stunned"]);
 
 export const SAVE_KEY = "cbc.save.v1";
 
@@ -68,6 +70,12 @@ function sanitizeRun(v: unknown): RunState | null {
     defeated: Array.isArray(v.defeated) ? v.defeated.filter(isFighterId) : [],
     status,
     boonOffer: status === "choosingBoon" ? offer : null,
+    battleLog: status === "fighting" && Array.isArray(v.battleLog)
+      ? v.battleLog
+        .filter((e): e is [MoveId, boolean] => Array.isArray(e) && MOVES.has(e[0]) && typeof e[1] === "boolean")
+        .slice(0, 40)
+        .map(([m, b]) => [m, b] as [MoveId, boolean])
+      : [],
   };
 }
 

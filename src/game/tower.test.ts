@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BOONS, battleForFloor, boonChoices, chooseBoon, createRun, enemyForFloor, FLOORS, playerMaxHp, recordLoss, recordWin } from "./tower";
+import { planEnemy } from "./ai";
+import { legalMoves, resolveTurn } from "./engine";
+import { BOONS, battleForFloor, floorDifficulty, resumeBattle, boonChoices, chooseBoon, createRun, enemyForFloor, FLOORS, playerMaxHp, recordLoss, recordWin } from "./tower";
 import { getFighter } from "./roster";
 
 describe("tower", () => {
@@ -84,5 +86,24 @@ describe("tower", () => {
       run = chooseBoon(run, run.boonOffer![0]);
     }
     expect(boonChoices(run).length).toBe(3);
+  });
+
+  it("resumeBattle replays the saved log to the exact live state", () => {
+    const run = createRun("2", 77);
+    const d = floorDifficulty(run.floor);
+    let live = planEnemy(battleForFloor(run), d);
+    const log: [import("./types").MoveId, boolean][] = [];
+    for (let i = 0; i < 4 && live.winner === null; i++) {
+      const m = legalMoves(live, 0).includes("technique") ? "technique" : "focus";
+      log.push([m, false]);
+      live = resolveTurn(live, m).state;
+      if (live.winner === null) live = planEnemy(live, d);
+    }
+    expect(resumeBattle({ ...run, battleLog: log })).toEqual(live);
+  });
+
+  it("resumeBattle stops at an illegal logged move instead of throwing", () => {
+    const run = { ...createRun("2", 77), battleLog: [["domain", false]] as [import("./types").MoveId, boolean][] };
+    expect(resumeBattle(run).turn).toBe(1);
   });
 });

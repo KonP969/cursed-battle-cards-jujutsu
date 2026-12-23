@@ -150,6 +150,13 @@ describe("techniques and statuses", () => {
     expect(state.fighters[1].stunImmune).toBe(true);
   });
 
+  it("weaken applied this turn lasts through the next two turns", () => {
+    const s = setup("1", "2"); // Yuji technique applies weaken
+    s.fighters[0].ce = 60;
+    const r = play(s, "technique", "focus");
+    expect(r.state.fighters[1].statuses.find((x) => x.kind === "weaken")?.turns).toBe(2);
+  });
+
   it("weaken reduces outgoing damage", () => {
     const base = dmgTo(play(setup(), "strike", "focus").events, 1, "strike");
     const s = setup();
@@ -191,6 +198,18 @@ describe("Domain Expansion and ultimate", () => {
     const alive = r.state.fighters.filter((f) => f.domainTurns > 0);
     expect(alive).toHaveLength(1);
     expect(r.state.stats.domainClash).toBe(true);
+  });
+
+  it("a clash opens the winner's domain exactly once, even when the winner is slower", () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = createBattle({ playerId: "2", enemyId: "12", seed }); // Megumi (75) vs Mahito (82)
+      s.fighters[0].ce = 100;
+      s.fighters[1].ce = 100;
+      s.fighters[1].hp = Math.round(s.fighters[1].maxHp / 2);
+      const r = play(s, "domain", "domain");
+      expect(r.events.filter((e) => e.kind === "domainOpen")).toHaveLength(1);
+      expect(r.events.filter((e) => e.kind === "damage" && e.source === "domain")).toHaveLength(1);
+    }
   });
 
   it("ultimate is for domain-less kits, ignores guard and does not trigger riposte", () => {

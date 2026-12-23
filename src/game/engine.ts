@@ -161,8 +161,10 @@ export function resolveTurn(input: BattleState, playerMove: MoveId, opts: Resolv
     f.ce = Math.max(0, Math.min(CE_MAX, f.ce + amount));
   };
 
+  const fresh: [Set<StatusKind>, Set<StatusKind>] = [new Set(), new Set()];
   const applyStatus = (target: Side, kind: StatusKind) => {
     const f = s.fighters[target];
+    fresh[target].add(kind);
     const existing = f.statuses.find((x) => x.kind === kind);
     if (existing) existing.turns = Math.max(existing.turns, STATUS_TURNS[kind]);
     else f.statuses.push({ kind, turns: STATUS_TURNS[kind] });
@@ -235,6 +237,7 @@ export function resolveTurn(input: BattleState, playerMove: MoveId, opts: Resolv
       events.push({ kind: "domainEnd", side: loser });
     }
     skipAction[loser] = true; // a domain declared this turn is shattered before it acts
+    skipAction[winner] = true; // the winner's domain opens here; its own declared action is spent
     openDomain(winner);
   };
 
@@ -288,7 +291,7 @@ export function resolveTurn(input: BattleState, playerMove: MoveId, opts: Resolv
           events.push({ kind: "status", target, status: "stun" });
         }
       }
-      if (guarding[target] && !sure && s.winner === null) {
+      if (guarding[target] && !sure && dealt > 0 && s.winner === null) {
         const d = s.fighters[target];
         events.push({ kind: "riposte", side: target });
         const amt = strikeBase(d.power) * 0.6 * d.mods.riposteMult * (1 - (a.defense - 60) * 0.004);
@@ -321,7 +324,7 @@ export function resolveTurn(input: BattleState, playerMove: MoveId, opts: Resolv
     for (const st of f.statuses) {
       const tick = STATUS_TICK[st.kind];
       if (tick && s.winner === null) damage(side, tick, st.kind as DamageSource, { sureHit: true });
-      st.turns -= 1;
+      if (tick || !fresh[side].has(st.kind)) st.turns -= 1; // a fresh debuff counts from next turn
     }
     f.statuses = f.statuses.filter((x) => x.turns > 0);
   }

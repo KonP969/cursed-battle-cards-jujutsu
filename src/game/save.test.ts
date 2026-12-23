@@ -43,6 +43,12 @@ describe("save", () => {
     expect(s.activeRun).toBeNull();
   });
 
+  it("keeps a valid battle log and drops malformed entries", () => {
+    const run = { ...createRun("1", 9), battleLog: [["strike", true], ["nuke", false], ["guard", "x"], ["focus", false]] };
+    const s = sanitizeSave({ ...defaultSave(), activeRun: run });
+    expect(s.activeRun?.battleLog).toEqual([["strike", true], ["focus", false]]);
+  });
+
   it("unlock adds ids once", () => {
     const s = unlock(unlock(defaultSave(), ["9"]), ["9", "2"]);
     expect(s.unlocked.filter((x) => x === "9")).toHaveLength(1);

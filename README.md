@@ -1,97 +1,76 @@
-# Cursed Battle Cards — Jujutsu Kaisen
+# Cursed Battle Cards: Pojedynek Klątw
 
-A cinematic card battle simulator set in the Jujutsu Kaisen universe. Pick two cursed sorcerers, watch the fight unfold round by round, and witness Domain Expansions tear through the battlefield.
+A tactical, turn-based duel set in the Jujutsu Kaisen universe. Read your rival's declared intent, manage cursed energy, land a Black Flash with a perfectly timed tap, and open your Domain before they open theirs. Then climb a ten-floor Tower to unseal the whole roster.
 
-![Tech Stack](https://img.shields.io/badge/React_18-TypeScript-blue) ![Vite](https://img.shields.io/badge/Vite-5-purple) ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3-cyan)
+**Play:** https://konp969.github.io/cursed-battle-cards-jujutsu/ (mobile-first, Polish UI)
 
----
-
-## Features
-
-- **18 characters** from the JJK universe, each with unique stats and techniques
-- **Structured battle events** — every round is one of 5 typed events rendered differently in the log:
-  - `normal_attack` — standard hit
-  - `special_attack` — character-specific technique (⚡)
-  - `counter_attack` — reversal blow (↩)
-  - `cursed_technique` — buff that amplifies the next attack (✦)
-  - `domain_expansion` — fullscreen cinematic overlay, triggers once per fight when HP drops below 40%
-- **Domain Expansion overlay** — darkened fullscreen takeover with character names, HP bars, and a screen-shake effect
-- **Results screen** — winner card with gold glow, loser in grayscale, battle stats (rounds, max damage, special attacks, domain clash)
-- **Web Share API** — share the battle result directly from the results screen (falls back to clipboard copy)
-- Round-by-round animated log playback with 800ms delay per event
+![React 18](https://img.shields.io/badge/React_18-TypeScript-blue) ![Vite 5](https://img.shields.io/badge/Vite-5-purple) ![Vitest](https://img.shields.io/badge/tests-Vitest-green)
 
 ---
 
-## Tech Stack
+## How it plays
 
-| Layer | Technology |
-|---|---|
-| Framework | React 18 |
-| Language | TypeScript |
-| Build tool | Vite 5 (SWC) |
-| Styling | Tailwind CSS 3 |
-| UI components | shadcn/ui |
-| State management | Zustand |
+Every turn your rival shows its **intent** (honest, as in Slay the Spire), then you answer. Both moves resolve together, in speed order.
+
+| Move | Cost | What it does |
+|---|---|---|
+| **Cios** (strike) | free | Reliable damage. Tap when the ring meets the seal for a **Black Flash** (x2.5 damage, +20 energy). Interrupts a focusing rival |
+| **Technika** | 35 energy | Signature technique with a status effect: bleed, burn, weaken, stun, or guard pierce |
+| **Blok** (guard) | free | -70% damage, +15 energy. Against a technique it triggers a **Riposta** |
+| **Skupienie** (focus) | free | +40 energy, but you take +25% damage this turn |
+| **Domena** | 100 energy, once | Rozszerzenie Domeny: your attacks are sure-hit for 3 turns. Two domains **clash** |
+| **Ultimate** | 80 energy, once | For fighters without a domain. Massive damage that ignores guard |
+
+**Wieża** (Tower) is a roguelite run:
+- 10 floors, with bosses on floors 5 and 10.
+- HP carries over between floors.
+- After every win you choose 1 of 3 **blessings**.
+- Every rival you defeat is unsealed permanently.
+- Your progress is saved in the browser.
+
+**Szybki pojedynek** (quick duel): any unlocked fighter against any fighter.
+
+Game feel:
+- hit-stop, screen shake, floating damage numbers and an HP bar with a delayed "ghost";
+- full-screen Domain and Black Flash cinematics;
+- synthesized WebAudio sound effects (no audio files) and Android vibration, each with a toggle;
+- `prefers-reduced-motion` support.
+
+The art is original: every character is an SVG **ofuda talisman** with a clan colour, a kanji and a grade seal. There are no hotlinked images, and fonts are self-hosted.
 
 ---
 
-## Getting Started
+## Development
 
 ```sh
-# Clone the repo
-git clone https://github.com/your-username/cursed-battle-cards-jujutsu.git
-cd cursed-battle-cards-jujutsu
-
-# Install dependencies
 npm install
-
-# Start dev server (http://localhost:8080)
-npm run dev
+npm run dev      # http://localhost:8080/cursed-battle-cards-jujutsu/
+npm test         # Vitest: engine, AI, tower, save
+npm run lint
+npm run build    # type-check + production build into dist/
 ```
 
-```sh
-# Production build
-npm run build
-```
+Every push to `main` deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
----
-
-## Project Structure
+## Architecture
 
 ```
 src/
-├── components/
-│   ├── Battle.tsx               # Main battle screen + log playback
-│   ├── BattleLogEntry.tsx       # Per-event log entry with type-specific styling
-│   ├── BattleResults.tsx        # Results screen with stats and share button
-│   ├── CharacterCard.tsx        # Character selection card
-│   ├── DomainExpansionOverlay.tsx  # Fullscreen Domain Expansion cinematic
-│   └── ...
-├── data/
-│   └── characters.json          # 18 characters with stats, techniques, domain info
-├── store/
-│   └── battleStore.ts           # Zustand store for battle state
-├── types/
-│   └── index.ts                 # BattleEvent, BattleEventType, BattleStats, Character
-├── utils/
-│   └── battleUtils.ts           # Battle log generator (rollEventType, domain logic)
-└── translations/
-    └── pl.ts                    # Polish UI strings
+├── game/            # pure, seeded game logic (no React, no DOM)
+│   ├── engine.ts    # createBattle, legalMoves, resolveTurn -> { state, events }
+│   ├── ai.ts        # weighted intent policy, difficulty 0..1
+│   ├── tower.ts     # floors, bosses, blessings, run lifecycle
+│   ├── save.ts      # localStorage save with validation (corrupt data -> defaults)
+│   ├── roster.ts    # 18 fighters + kits
+│   └── rng.ts       # mulberry32
+├── store/game.ts    # Zustand: screen state machine, bridges engine and UI
+├── screens/         # Title, Select/Collection, Tower, Battle, Boon, Result
+├── ui/              # Talisman (SVG art), bars, icons
+└── fx/              # audio synth, haptics, reduced motion
 ```
+
+The engine is deterministic: the same state, seed and moves always produce the same turn. The UI only replays the returned event list with timing and effects. Balance was tuned with 400 simulated Tower runs: a player who reads intents clears the Tower in about 24% of runs, and random play does not get past floor 1.
 
 ---
 
-## Battle Mechanics
-
-Event probabilities per round (checked in priority order):
-
-| Event | Chance | Condition |
-|---|---|---|
-| `domain_expansion` | 1× per fight | HP < 40% + `hasDomainExpansion: true` |
-| `counter_attack` | ~20% | — |
-| `special_attack` | ~30% | — |
-| `cursed_technique` | ~15% | sets `nextAttackMultiplier = 1.5` |
-| `normal_attack` | fallback | always available |
-
-**Domain Expansion damage:** base × 2.0  
-**Cursed Technique:** no immediate damage — next attack deals ×1.5
+Fan project, not affiliated with Gege Akutami, Shueisha or MAPPA.

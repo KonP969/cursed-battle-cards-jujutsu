@@ -160,7 +160,7 @@ export default function BattleScreen() {
     >
       {/* top bar */}
       <header className="flex items-center justify-between gap-2 py-1">
-        <button className="grid h-11 w-11 place-items-center rounded text-bone-dim hover:text-bone" onClick={() => setConfirmExit(true)} aria-label="Wyjdź z walki">
+        <button className="grid h-11 w-11 place-items-center rounded text-bone-dim hover:text-bone" onClick={() => setConfirmExit(true)} disabled={!!pending} aria-label="Wyjdź z walki">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="text-center">
@@ -233,7 +233,7 @@ export default function BattleScreen() {
         <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-h-[50vh] max-w-[560px] overflow-y-auto rounded-t-lg border-t border-bone/15 bg-ink-2 p-4 shadow-2xl animate-slide-up">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="label">Kronika walki</h2>
-            <button className="btn-ghost min-h-[40px] px-3 text-base" onClick={() => setShowLog(false)}>Zamknij</button>
+            <button className="btn-ghost px-3 text-base" onClick={() => setShowLog(false)}>Zamknij</button>
           </div>
           {log.length === 0 ? <p className="text-sm text-bone-dim">Pierwszy ruch należy do ciebie.</p> : (
             <ol className="space-y-1 text-sm text-bone-dim">{log.map((l, i) => <li key={i} className={i === 0 ? "text-bone" : ""}>{l}</li>)}</ol>

@@ -3,7 +3,7 @@ import { planEnemy } from "../game/ai";
 import { createBattle, resolveTurn } from "../game/engine";
 import { randomSeed } from "../game/rng";
 import { defaultSave, loadSave, unlock, writeSave, type SaveData } from "../game/save";
-import { battleForFloor, chooseBoon, createRun, floorDifficulty, recordLoss, recordWin, type RunState } from "../game/tower";
+import { chooseBoon, createRun, floorDifficulty, recordLoss, recordWin, resumeBattle, type RunState } from "../game/tower";
 import type { BattleState, BattleStats, MoveId, Side, TurnEvent } from "../game/types";
 import { setSoundEnabled } from "../fx/audio";
 import { setHapticsEnabled } from "../fx/haptics";
@@ -123,12 +123,19 @@ export const useGame = create<GameStore>((set, get) => ({
     const { run } = get();
     if (!run || run.status !== "fighting") return;
     const difficulty = floorDifficulty(run.floor);
-    set({ battle: planEnemy(battleForFloor(run), difficulty), difficulty, pending: null, outcome: null, screen: "battle" });
+    const battle = resumeBattle(run);
+    set({ battle, difficulty, pending: null, outcome: null, mode: "tower", screen: "battle" });
+    // reloaded after the deciding move: settle the fight right away
+    if (battle.winner !== null) {
+      set({ pending: { prev: battle, next: battle, events: [], playerMove: "guard" } });
+      get().finishPlayback();
+    }
   },
 
   abandonRun: () => {
-    const { save } = get();
-    set({ run: null, save: persist({ ...save, activeRun: null, losses: save.losses + 1 }), screen: "title" });
+    const { save, battle } = get();
+    const bf = battle?.stats.blackFlashes[0] ?? 0;
+    set({ run: null, battle: null, pending: null, save: persist({ ...save, activeRun: null, losses: save.losses + 1, blackFlashes: save.blackFlashes + bf }), screen: "title" });
   },
 
   rematch: () => {
@@ -142,9 +149,14 @@ export const useGame = create<GameStore>((set, get) => ({
   },
 
   commitMove: (move, blackFlash) => {
-    const { battle, pending } = get();
+    const { battle, pending, mode, run, save } = get();
     if (!battle || pending || battle.winner !== null) return;
     const { state, events } = resolveTurn(battle, move, { blackFlash });
+    if (mode === "tower" && run) {
+      // persist the move before playback, so a reload mid-animation cannot undo it
+      const next = { ...run, battleLog: [...run.battleLog, [move, blackFlash] as [MoveId, boolean]] };
+      set({ run: next, save: persist({ ...save, activeRun: next }) });
+    }
     set({ pending: { prev: battle, next: state, events, playerMove: move } });
   },
 

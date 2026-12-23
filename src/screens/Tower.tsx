@@ -80,7 +80,7 @@ export default function Tower() {
         )}
       </section>
 
-      <button className="btn-primary mt-4 h-16 w-full text-2xl" onClick={enterFloor}>Walcz: piętro {run.floor}</button>
+      <button className="btn-primary mt-4 h-16 w-full text-2xl" onClick={enterFloor}>{run.battleLog.length > 0 ? "Wróć do walki" : `Walcz: piętro ${run.floor}`}</button>
     </main>
   );
 }

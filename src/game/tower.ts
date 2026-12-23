@@ -1,7 +1,8 @@
-import { createBattle, DEFAULT_MODS } from "./engine";
+import { planEnemy } from "./ai";
+import { createBattle, DEFAULT_MODS, legalMoves, resolveTurn } from "./engine";
 import { Rng } from "./rng";
 import { getFighter, ROSTER } from "./roster";
-import type { BattleState, Mods, Tier } from "./types";
+import type { BattleState, Mods, MoveId, Tier } from "./types";
 
 export const FLOORS = 10;
 export const WIN_HEAL = 0.65;
@@ -46,6 +47,8 @@ export interface RunState {
   defeated: string[];
   status: RunStatus;
   boonOffer: string[] | null;
+  /** Player moves of the floor in progress. The engine is deterministic, so a reload replays them exactly. */
+  battleLog: [MoveId, boolean][];
 }
 
 const BOSS_MID = ["13", "12"];
@@ -87,7 +90,7 @@ export function createRun(playerId: string, seed: number): RunState {
   const mods = { ...DEFAULT_MODS };
   const run: RunState = {
     seed, playerId, floor: 1, hp: 0, mods, boons: [], enemyId: enemyForFloor(playerId, 1, seed, []),
-    defeated: [], status: "fighting", boonOffer: null,
+    defeated: [], status: "fighting", boonOffer: null, battleLog: [],
   };
   run.hp = playerMaxHp(run);
   return run;
@@ -116,8 +119,8 @@ export function recordWin(run: RunState, hpLeft: number): RunState {
   const healed = isBossFloor(run.floor + 1) ? max : Math.max(1, hpLeft) + Math.round(max * WIN_HEAL);
   const hp = Math.min(max, healed);
   const defeated = run.defeated.includes(run.enemyId) ? run.defeated : [...run.defeated, run.enemyId];
-  if (run.floor >= FLOORS) return { ...run, hp, defeated, status: "won", boonOffer: null };
-  const next = { ...run, hp, defeated, status: "choosingBoon" as const };
+  if (run.floor >= FLOORS) return { ...run, hp, defeated, status: "won", boonOffer: null, battleLog: [] };
+  const next = { ...run, hp, defeated, status: "choosingBoon" as const, battleLog: [] };
   return { ...next, boonOffer: boonChoices(next) };
 }
 
@@ -138,7 +141,23 @@ export function chooseBoon(run: RunState, boonId: string): RunState {
     enemyId: enemyForFloor(run.playerId, floor, run.seed, run.defeated),
     status: "fighting",
     boonOffer: null,
+    battleLog: [],
   };
 }
 
-export const recordLoss = (run: RunState): RunState => ({ ...run, status: "lost", boonOffer: null });
+export const recordLoss = (run: RunState): RunState => ({ ...run, status: "lost", boonOffer: null, battleLog: [] });
+
+/**
+ * Rebuilds the floor's battle by replaying the saved move log. A refresh can neither reset a losing
+ * fight nor reroll it. Invalid logs (tampered or from an older build) are cut at the first bad move.
+ */
+export function resumeBattle(run: RunState): BattleState {
+  const difficulty = floorDifficulty(run.floor);
+  let s = planEnemy(battleForFloor(run), difficulty);
+  for (const [move, bf] of run.battleLog) {
+    if (s.winner !== null || !legalMoves(s, 0).includes(move)) break;
+    s = resolveTurn(s, move, { blackFlash: bf }).state;
+    if (s.winner === null) s = planEnemy(s, difficulty);
+  }
+  return s;
+}
