@@ -37,7 +37,7 @@ export default function Talisman({ fighter, locked = false, charge = 0.3, classN
   const paperPath = `M ${left} L ${right} Z`;
   const glow = 0.25 + Math.max(0, Math.min(1, charge)) * 0.75;
   const [failed, setFailed] = useState(false);
-  const showPortrait = !locked && !failed && !!fighter.portrait;
+  const showPortrait = !failed && !!fighter.portrait;
 
   return (
     <svg viewBox="0 0 120 200" className={className} role="img" aria-label={title ?? (locked ? "Zapieczętowana postać" : fighter.name)}>
@@ -87,8 +87,15 @@ export default function Talisman({ fighter, locked = false, charge = 0.3, classN
             preserveAspectRatio="xMidYMin slice"
             clipPath={`url(#win-${uid})`}
             onError={() => setFailed(true)}
+            style={locked ? { filter: "grayscale(1) brightness(.55)" } : undefined}
           />
           <rect x="9" y="23" width="102" height="146" fill={`url(#shade-${uid})`} clipPath={`url(#win-${uid})`} />
+          {locked && (
+            <g transform="translate(60 96) rotate(-12)">
+              <rect x="-24" y="-24" width="48" height="48" rx="3" fill="#efe5cc" fillOpacity=".9" stroke="#b8281f" strokeWidth="3" filter={`url(#bleed-${uid})`} />
+              <text y="15" textAnchor="middle" fontFamily='"Yuji Syuku", serif' fontSize="40" fill="#b8281f">封</text>
+            </g>
+          )}
           {/* grade seal, top-left */}
           <g transform="translate(22 36)">
             <rect x="-10" y="-10" width="20" height="20" rx="2" fill="#efe5cc" stroke="#b8281f" strokeWidth="1.8" filter={`url(#bleed-${uid})`} />
@@ -122,7 +129,7 @@ export default function Talisman({ fighter, locked = false, charge = 0.3, classN
         </>
       )}
 
-      {locked && (
+      {locked && !showPortrait && (
         <g stroke="#6b6474" strokeWidth="2" opacity="0.7">
           <path d="M8 70 L112 160" />
           <path d="M112 70 L8 160" />

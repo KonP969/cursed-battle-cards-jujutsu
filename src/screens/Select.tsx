@@ -73,7 +73,7 @@ export default function Select({ view = false }: { view?: boolean }) {
                   {showLocked && <Lock className="absolute bottom-2 right-2 h-4 w-4 text-bone-mute" aria-hidden="true" />}
                 </div>
                 <span className={clsx("line-clamp-1 text-center font-display text-[15px] font-bold uppercase leading-tight", showLocked ? "text-bone-mute" : "text-bone")}>
-                  {showLocked ? "???" : f.name}
+                  {f.name}
                 </span>
               </button>
             </li>
@@ -82,24 +82,14 @@ export default function Select({ view = false }: { view?: boolean }) {
       </ul>
 
       <div className="border-t border-bone/10 bg-ink-2/95 px-4 pt-4 backdrop-blur" style={{ paddingBottom: "calc(16px + var(--safe-b))" }}>
-        {view && selLocked ? (
-          <div className="flex items-center gap-4">
-            <Talisman fighter={selected} locked className="h-28 w-[67px] shrink-0" />
-            <div>
-              <h2 className="font-display text-2xl font-black uppercase">Zapieczętowany</h2>
-              <p className="text-sm text-bone-dim">Spotkasz tę postać w Wieży. Pokonaj ją, by zdjąć pieczęć i zobaczyć kartę.</p>
-            </div>
-          </div>
-        ) : (
-          <FighterSheet f={selected} />
-        )}
+        <FighterSheet f={selected} locked={selLocked && !choosingRival} />
         {view ? (
-          !selLocked && <p className="mt-3 text-[13px] leading-snug text-bone-dim">{selected.bio}</p>
+          <p className="mt-3 text-[13px] leading-snug text-bone-dim">{selLocked ? "Zapieczętowany: pokonaj tę postać w Wieży, żeby nią grać." : selected.bio}</p>
         ) : (
           <button className="btn-primary mt-4 w-full" disabled={!selectable(sel)} onClick={confirm}>
             {selectable(sel)
               ? choosingRival ? `Walcz z: ${selected.name}` : mode === "tower" ? `Wejdź do Wieży jako ${selected.name.split(" ")[0]}` : `Wybierz: ${selected.name}`
-              : sel === duelPlayer ? "To twój wojownik" : "Zapieczętowany. Pokonaj go w Wieży"}
+              : sel === duelPlayer ? "To twój wojownik" : "Zapieczętowany: pokonaj w Wieży, by grać"}
           </button>
         )}
       </div>

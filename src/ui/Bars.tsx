@@ -50,6 +50,7 @@ export function CeBar({ ce, align = "left", cost }: { ce: number; align?: "left"
         })}
       </div>
       <span className={clsx("font-display text-sm font-bold tabular", full ? "text-curse-glow" : "text-bone-dim")}>{Math.round(ce)}</span>
+      <span className="text-[11px] text-bone-mute">energia</span>
     </div>
   );
 }

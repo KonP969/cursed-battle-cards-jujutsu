@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { ArrowLeft, ScrollText, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, CircleHelp, ScrollText, Volume2, VolumeX } from "lucide-react";
+import { recommendMove, RECOMMEND_REASON } from "../../game/advice";
 import { legalMoves, moveLabel } from "../../game/engine";
 import { FLOORS, isBossFloor } from "../../game/tower";
 import type { FighterState, MoveId, Side, TurnEvent } from "../../game/types";
@@ -47,6 +48,7 @@ export default function BattleScreen() {
   const [log, setLog] = useState<string[]>([]);
   const [showLog, setShowLog] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [lastTurn, setLastTurn] = useState<string | null>(null);
   const popId = useRef(0);
 
   // keep HP in sync with committed state when idle
@@ -132,6 +134,8 @@ export default function BattleScreen() {
       }
       await wait(220);
       if (cancelled) return;
+      const sum = (t: Side) => pending.events.reduce((n, e) => n + (e.kind === "damage" && e.target === t ? e.amount : 0), 0);
+      setLastTurn(`Poprzednia tura: zadałeś ${sum(1)}, otrzymałeś ${sum(0)}.`);
       setReveal(null);
       setCaption("");
       finishPlayback();
@@ -144,6 +148,7 @@ export default function BattleScreen() {
   const legal = useMemo(() => legalMoves(battle, 0), [battle]);
   const busy = !!pending || timing;
   const special: MoveId = player.def.kit.domain ? "domain" : "ultimate";
+  const recommended = !pending && battle.intent && battle.winner === null ? recommendMove(battle) : null;
 
   const choose = (m: MoveId) => {
     if (busy || !legal.includes(m)) return;
@@ -168,6 +173,9 @@ export default function BattleScreen() {
           <div className="font-display text-lg font-bold leading-none tabular">Tura {Math.min(shown.turn, 30)}</div>
         </div>
         <div className="flex">
+          <button className="grid h-11 w-11 place-items-center rounded text-bone-dim hover:text-bone" onClick={howTo.show} aria-label="Jak grać">
+            <CircleHelp className="h-5 w-5" />
+          </button>
           <button className="grid h-11 w-11 place-items-center rounded text-bone-dim hover:text-bone" onClick={() => setShowLog((v) => !v)} aria-label="Kronika walki" aria-expanded={showLog}>
             <ScrollText className="h-5 w-5" />
           </button>
@@ -199,6 +207,19 @@ export default function BattleScreen() {
 
       <Hud f={player} hp={hp[0]} side={0} />
 
+      {/* what to do now */}
+      <div className="mt-1.5 min-h-[44px] rounded border border-gold/30 bg-gold/[.06] px-3 py-1.5" aria-live="polite">
+        {recommended ? (
+          <p className="text-[13px] leading-snug">
+            <span className="font-display text-[15px] font-black uppercase tracking-wide text-gold">Twój ruch · </span>
+            {RECOMMEND_REASON[recommended]} <span className="text-bone-dim">Złota ramka = polecany ruch.</span>
+          </p>
+        ) : (
+          <p className="text-[13px] leading-snug text-bone-dim">Tura się rozgrywa…</p>
+        )}
+        {lastTurn && recommended && <p className="text-[12px] leading-snug text-bone-mute">{lastTurn}</p>}
+      </div>
+
       {/* moves */}
       {legal.length === 1 && legal[0] === "stunned" ? (
         <button className="btn-primary mt-2 w-full" disabled={busy} onClick={() => commitMove("stunned", false)}>
@@ -214,6 +235,7 @@ export default function BattleScreen() {
               legal={legal.includes(m)}
               busy={busy}
               wide={i >= 3}
+              recommended={recommended === m}
               onClick={() => choose(m)}
             />
           ))}
@@ -356,7 +378,7 @@ function Fighter({ f, side, hurt, lunge, popups }: { f: FighterState; side: Side
   );
 }
 
-function MoveButton({ f, move, legal, busy, wide, onClick }: { f: FighterState; move: MoveId; legal: boolean; busy: boolean; wide: boolean; onClick: () => void }) {
+function MoveButton({ f, move, legal, busy, wide, recommended, onClick }: { f: FighterState; move: MoveId; legal: boolean; busy: boolean; wide: boolean; recommended: boolean; onClick: () => void }) {
   const cost = moveCost(f, move);
   const used = (move === "domain" && f.domainUsed) || (move === "ultimate" && f.ultimateUsed);
   const reason = used ? "Wykorzystane" : cost > f.ce ? `Brak energii ${Math.floor(f.ce)}/${cost}` : null;
@@ -371,16 +393,20 @@ function MoveButton({ f, move, legal, busy, wide, onClick }: { f: FighterState; 
         wide ? "col-span-3" : "col-span-2",
         signature && legal ? "border-curse bg-curse-deep/60 shadow-[0_0_24px_-4px_rgba(157,125,255,.7)]" : "border-bone/15 bg-ink-3 hover:border-bone/40",
         (!legal || busy) && "opacity-45",
+        recommended && !busy && "!border-gold ring-2 ring-gold/70 shadow-[0_0_22px_-2px_rgba(232,195,106,.65)]",
         legal && !busy && "active:translate-y-px",
       )}
-      aria-label={`${moveTitle(move)}: ${moveDetail(f, move)}${reason ? `. ${reason}` : ""}`}
+      aria-label={`${moveTitle(move)}: ${moveDetail(f, move)}${reason ? `. ${reason}` : ""}${recommended ? ". Polecane" : ""}`}
     >
+      {recommended && !busy && (
+        <span className="absolute bottom-1 right-1 rounded-[2px] bg-gold px-1 text-[10px] font-bold uppercase leading-[14px] text-ink">Polecane</span>
+      )}
       <div className="flex w-full items-center gap-1.5">
         <MoveIcon move={move} className={clsx("h-5 w-5 shrink-0", signature ? "text-curse-glow" : "text-bone")} />
         <span className={clsx("font-display font-black uppercase leading-none", wide ? "text-lg" : "text-[17px] tracking-tight")}>{moveTitle(move)}</span>
         {cost > 0 && <span className="ml-auto pl-1 font-display text-[13px] font-bold text-curse-glow tabular">{cost}</span>}
       </div>
-      <span className="mt-1 line-clamp-2 text-[11px] leading-tight text-bone-dim">{legal ? moveDetail(f, move) : reason ?? moveDetail(f, move)}</span>
+      <span className={clsx("mt-1 line-clamp-2 text-[11px] leading-tight text-bone-dim", recommended && !busy && "pr-14")}>{legal ? moveDetail(f, move) : reason ?? moveDetail(f, move)}</span>
     </button>
   );
 }

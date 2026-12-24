@@ -3,7 +3,7 @@ import clsx from "clsx";
 
 export const BF_TARGET_MS = 650;
 export const BF_TOTAL_MS = 1000;
-export const BF_BASE_HALF_WINDOW = 65;
+export const BF_BASE_HALF_WINDOW = 90;
 
 /** Contracting ring; tap when it meets the seal. Calls onDone(success) once. */
 export default function BlackFlashTiming({ extraWindow, onDone }: { extraWindow: number; onDone: (hit: boolean) => void }) {
@@ -56,7 +56,7 @@ export default function BlackFlashTiming({ extraWindow, onDone }: { extraWindow:
         result === true ? "text-blood" : result === false ? "text-bone-mute" : "text-bone")}>
         {result === true ? "Black Flash!" : result === false ? "Zwykły cios" : "Tapnij w rytm"}
       </p>
-      <p className="mt-2 text-sm text-bone-dim">Gdy pierścień dotknie pieczęci. Spacja na klawiaturze.</p>
+      <p className="mt-2 text-sm text-bone-dim">Tapnij w dowolnym miejscu, gdy fioletowy pierścień dotknie białego okręgu.</p>
     </button>
   );
 }

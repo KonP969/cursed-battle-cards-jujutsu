@@ -19,7 +19,7 @@ export default function FighterSheet({ f, locked = false }: { f: FighterDef; loc
     <div className="flex gap-4">
       <Talisman fighter={f} locked={locked} className="h-32 w-[77px] shrink-0 drop-shadow-[0_10px_18px_rgba(0,0,0,.6)]" />
       <div className="min-w-0 flex-1">
-        <div className="label" style={{ color: locked ? undefined : f.kit.color }}>{locked ? "Zapieczętowany" : f.epithet}</div>
+        <div className="label" style={{ color: locked ? undefined : f.kit.color }}>{locked ? "Zapieczętowany · pokonaj w Wieży" : f.epithet}</div>
         <h2 className="font-display text-[28px] font-black uppercase leading-[0.9]">{f.name}</h2>
         <div className="mt-0.5 text-xs text-bone-mute">{f.grade}</div>
         <div className="mt-2 space-y-1">

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const KEY = "cbc.howto.v1";
+const KEY = "cbc.howto.v2";
 
 export function useHowTo() {
   const [open, setOpen] = useState(() => {
@@ -8,6 +8,7 @@ export function useHowTo() {
   });
   return {
     open,
+    show: () => setOpen(true),
     close: () => { setOpen(false); try { localStorage.setItem(KEY, "1"); } catch { /* ignore */ } },
   };
 }

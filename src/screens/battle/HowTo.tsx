@@ -2,17 +2,17 @@ import { MoveIcon } from "../../ui/icons";
 import type { MoveId } from "../../game/types";
 
 const RULES: { move: MoveId; title: string; text: string }[] = [
-  { move: "technique", title: "Czytaj zamiar", text: "Rywal zawsze pokazuje, co zrobi. Zamiar jest uczciwy: odpowiedz na niego." },
-  { move: "guard", title: "Blok kontruje technikę", text: "Blok tnie obrażenia o 70%, a na technikę odpowiada ripostą." },
-  { move: "strike", title: "Cios przerywa skupienie", text: "Tapnij w rytm pierścienia, by wyzwolić Black Flash: x2,5 obrażeń." },
-  { move: "domain", title: "Energia to wszystko", text: "Skupienie ładuje energię. Przy 100 otwierasz Domenę, która trafia na pewno." },
+  { move: "technique", title: "1. Spójrz na zamiar rywala", text: "Fioletowy pasek u góry mówi, co rywal zrobi w tej turze. Nigdy nie kłamie." },
+  { move: "guard", title: "2. Stuknij przycisk w złotej ramce", text: "„Polecane” to najlepsza odpowiedź na ten zamiar. Na początek po prostu za nim idź." },
+  { move: "strike", title: "3. Cios: tapnij w rytm", text: "Po Ciosie pojawi się kurczący się pierścień. Tapnij, gdy dotknie okręgu: to Black Flash, x2,5 obrażeń." },
+  { move: "domain", title: "4. Zbieraj energię", text: "Fioletowe kreski pod HP to energia. Skupienie daje +40. Przy 100 otwierasz Domenę, która trafia na pewno." },
 ];
 
 export default function HowTo({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/80 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="howto-title">
       <div className="panel w-full max-w-md p-5 animate-slide-up">
-        <h2 id="howto-title" className="font-display text-3xl font-black uppercase leading-none">Zasady walki</h2>
+        <h2 id="howto-title" className="font-display text-3xl font-black uppercase leading-none">Jak grać</h2>
         <ul className="mt-4 space-y-3">
           {RULES.map((r) => (
             <li key={r.title} className="flex gap-3">
@@ -24,7 +24,7 @@ export default function HowTo({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
-        <button className="btn-primary mt-5 w-full" onClick={onClose} autoFocus>Do walki</button>
+        <button className="btn-primary mt-5 w-full" onClick={onClose} autoFocus>Rozumiem, walczę</button>
       </div>
     </div>
   );
