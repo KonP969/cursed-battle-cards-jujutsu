@@ -4,7 +4,7 @@ name: Deploy to GitHub Pages
 # by running this workflow manually (workflow_dispatch) on that branch.
 on:
   push:
-    branches: [main]
+    branches: [main, game-v2] # TODO before merge: back to [main] only (game-v2 = UAT deploy)
   workflow_dispatch:
 
 permissions:
