@@ -11,7 +11,7 @@ export default function Title() {
   const openDuel = useGame((s) => s.openDuel);
   const go = useGame((s) => s.go);
   const toggle = useGame((s) => s.toggleSetting);
-  const activeRun = run && (run.status === "fighting" || run.status === "choosingBoon") ? run : null;
+  const activeRun = run && (run.status === "fighting" || run.status === "reward") ? run : null;
 
   return (
     <main className="relative mx-auto flex min-h-[100dvh] max-w-[560px] flex-col overflow-hidden px-5 pb-8 pt-6">
@@ -32,7 +32,7 @@ export default function Title() {
           Cursed<br />Battle<br /><span className="text-curse-glow">Cards</span>
         </h1>
         <p className="mt-4 max-w-[30ch] text-[17px] leading-snug text-bone-dim">
-          Czytaj zamiary rywala, ładuj przeklętą energię i otwórz Domenę, zanim zrobi to on.
+          Buduj talię technik, czytaj zamiary rywala i składaj combo postaci. Otwórz Domenę, zanim zrobi to on.
         </p>
       </header>
 

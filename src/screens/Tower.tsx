@@ -1,20 +1,24 @@
+import { useState } from "react";
 import clsx from "clsx";
-import { ArrowLeft, Skull } from "lucide-react";
+import { ArrowLeft, Crown, Layers, Skull } from "lucide-react";
 import { useGame } from "../store/game";
-import { BOONS, FLOORS, isBossFloor, playerMaxHp } from "../game/tower";
+import { getArtifact } from "../game/artifacts";
+import { FLOORS, isBossFloor, isEliteFloor, runMaxHp } from "../game/tower";
 import { getFighter } from "../game/roster";
 import Talisman from "../ui/Talisman";
 import { HpBar } from "../ui/Bars";
+import Card from "../ui/Card";
 
 export default function Tower() {
   const run = useGame((s) => s.run);
   const enterFloor = useGame((s) => s.enterFloor);
   const go = useGame((s) => s.go);
+  const [deckOpen, setDeckOpen] = useState(false);
   if (!run) return null;
   const me = getFighter(run.playerId);
   const foe = getFighter(run.enemyId);
-  const max = playerMaxHp(run);
   const boss = isBossFloor(run.floor);
+  const elite = isEliteFloor(run.floor);
 
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-[560px] flex-col px-4 pt-3" style={{ paddingBottom: "calc(16px + var(--safe-b))" }}>
@@ -23,11 +27,10 @@ export default function Tower() {
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="font-display text-3xl font-black uppercase leading-none">Wieża</h1>
-        <span className="ml-auto label">Wyprawa zapisuje się sama</span>
+        <span className="ml-auto label">Zapis automatyczny</span>
       </header>
 
       <div className="mt-4 flex gap-4">
-        {/* floor ladder */}
         <ol className="flex flex-col-reverse gap-1.5 pt-1" aria-label="Piętra Wieży">
           {Array.from({ length: FLOORS }, (_, i) => i + 1).map((n) => (
             <li
@@ -38,26 +41,27 @@ export default function Tower() {
                 n < run.floor && "bg-bone/10 text-bone-mute line-through",
                 n === run.floor && "bg-bone text-ink shadow-[0_0_20px_rgba(239,231,216,.35)]",
                 n > run.floor && "border border-bone/15 text-bone-dim",
-                isBossFloor(n) && n >= run.floor && n !== run.floor && "border-blood/60 text-blood",
+                n > run.floor && isBossFloor(n) && "border-blood/60 text-blood",
+                n > run.floor && isEliteFloor(n) && "border-gold/60 text-gold",
               )}
             >
-              {isBossFloor(n) && n !== run.floor ? <Skull className="h-4 w-4" aria-label={`Piętro ${n}, boss`} /> : n}
+              {n > run.floor && isBossFloor(n) ? <Skull className="h-4 w-4" aria-label={`Piętro ${n}, boss`} /> : n > run.floor && isEliteFloor(n) ? <Crown className="h-4 w-4" aria-label={`Piętro ${n}, elita`} /> : n}
             </li>
           ))}
         </ol>
 
-        {/* next opponent */}
         <section className="flex min-w-0 flex-1 flex-col">
-          <div className={clsx("label", boss && "text-blood")}>{boss ? `Piętro ${run.floor}: boss` : `Piętro ${run.floor}`}</div>
+          <div className={clsx("label", boss && "text-blood", elite && "text-gold")}>
+            {boss ? `Piętro ${run.floor}: boss` : elite ? `Piętro ${run.floor}: elita · artefakt za wygraną` : `Piętro ${run.floor}`}
+          </div>
           <h2 className="font-display text-4xl font-black uppercase leading-[0.9]">{foe.name}</h2>
           <p className="text-sm text-bone-dim">{foe.epithet} · {foe.grade}</p>
           <div className="relative mt-3 flex flex-1 items-center justify-center">
-            <Talisman fighter={foe} charge={0.8} className="h-[min(38vh,280px)] aspect-[3/5] rotate-3 drop-shadow-[0_20px_30px_rgba(0,0,0,.7)]" />
-            <span className="absolute -bottom-2 left-0 font-brush text-6xl text-bone/10" aria-hidden="true">対</span>
+            <Talisman fighter={foe} charge={0.8} className="h-[min(34vh,260px)] aspect-[3/5] rotate-3 drop-shadow-[0_20px_30px_rgba(0,0,0,.7)]" />
           </div>
           <p className="mt-3 text-[13px] leading-snug text-bone-dim">
-            {foe.kit.domain ? <>Uważaj na Domenę: <span className="text-bone">{foe.kit.domain}</span>.</> : <>Ultimate: <span className="text-bone">{foe.kit.ultimate}</span>.</>}
-            {" "}Wygrana odpieczętuje {foe.name.split(" ")[0]} na stałe.
+            {foe.kit.domain ? <>Uważaj na Domenę: <span className="text-bone">{foe.kit.domain}</span>, trafia przez blok.</> : <>Silna technika: <span className="text-bone">{foe.kit.technique}</span>.</>}
+            {" "}Wygrana da ci nową kartę i odpieczętuje {foe.name.split(" ")[0]}.
           </p>
         </section>
       </div>
@@ -67,20 +71,33 @@ export default function Tower() {
           <Talisman fighter={me} className="h-16 w-[38px] shrink-0" />
           <div className="min-w-0 flex-1">
             <div className="font-display text-xl font-black uppercase leading-none">{me.name}</div>
-            <div className="mt-1.5"><HpBar hp={run.hp} max={max} /></div>
+            <div className="mt-1.5"><HpBar hp={run.hp} max={runMaxHp(run)} /></div>
           </div>
+          <button className="btn-ghost min-h-[44px] px-3 text-base" onClick={() => setDeckOpen(true)}><Layers className="h-4 w-4" /> Talia {run.deck.length}</button>
         </div>
-        {run.boons.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Błogosławieństwa">
-            {run.boons.map((id, i) => {
-              const b = BOONS.find((x) => x.id === id)!;
-              return <li key={`${id}-${i}`} className="rounded-[3px] border border-gold/40 px-2 py-0.5 text-xs text-gold" title={b.desc}>{b.name}</li>;
+        {run.artifacts.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Artefakty">
+            {run.artifacts.map((id) => {
+              const a = getArtifact(id);
+              return <li key={id} className="rounded-[3px] border border-gold/40 px-2 py-0.5 text-xs text-gold" title={a.text}>{a.kanji} {a.name}</li>;
             })}
           </ul>
         )}
       </section>
 
       <button className="btn-primary mt-4 h-16 w-full text-2xl" onClick={enterFloor}>{run.battleLog.length > 0 ? "Wróć do walki" : `Walcz: piętro ${run.floor}`}</button>
+
+      {deckOpen && (
+        <div className="fixed inset-0 z-40 flex flex-col bg-ink/95 p-4" role="dialog" aria-modal="true" aria-label="Twoja talia">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-3xl font-black uppercase">Talia ({run.deck.length})</h2>
+            <button className="btn-ghost min-h-[44px] px-4 text-base" onClick={() => setDeckOpen(false)}>Zamknij</button>
+          </div>
+          <ul className="mt-4 grid flex-1 grid-cols-3 content-start gap-2 overflow-y-auto sm:grid-cols-4">
+            {[...run.deck].sort().map((id, i) => <li key={`${id}-${i}`}><Card id={id} /></li>)}
+          </ul>
+        </div>
+      )}
     </main>
   );
 }

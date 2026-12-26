@@ -445,6 +445,7 @@ class Sim {
   }
 
   ctx(): CardCtx {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- the ctx object closes over the simulation
     const self = this;
     return {
       get combat() { return self.c; },

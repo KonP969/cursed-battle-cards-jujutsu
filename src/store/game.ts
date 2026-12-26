@@ -1,29 +1,29 @@
 import { create } from "zustand";
-import { planEnemy } from "../game/ai";
-import { createBattle, resolveTurn } from "../game/engine";
+import { starterDeck } from "../game/cards";
+import { applyAction, createCombat } from "../game/combat";
 import { randomSeed } from "../game/rng";
 import { defaultSave, loadSave, unlock, writeSave, type SaveData } from "../game/save";
-import { chooseBoon, createRun, floorDifficulty, recordLoss, recordWin, resumeBattle, type RunState } from "../game/tower";
-import type { BattleState, BattleStats, MoveId, Side, TurnEvent } from "../game/types";
+import {
+  createRun, recordWin, resolveArtifactReward, resolveCardReward, resumeCombat, type CardPick, type RunState,
+} from "../game/tower";
+import type { Action, Combat, CombatEvent, CombatStats, Side } from "../game/types";
 import { setSoundEnabled } from "../fx/audio";
 import { setHapticsEnabled } from "../fx/haptics";
 
-export type Screen = "title" | "select" | "tower" | "battle" | "boon" | "result" | "collection";
+export type Screen = "title" | "select" | "tower" | "battle" | "reward" | "result" | "collection";
 export type Mode = "tower" | "duel";
 
-export const DUEL_DIFFICULTY = 0.6;
-
 export interface Pending {
-  prev: BattleState;
-  next: BattleState;
-  events: TurnEvent[];
-  playerMove: MoveId;
+  prev: Combat;
+  next: Combat;
+  events: CombatEvent[];
+  action: Action;
 }
 
 export interface Outcome {
   mode: Mode;
   winner: Side;
-  stats: BattleStats;
+  stats: CombatStats;
   turns: number;
   playerId: string;
   enemyId: string;
@@ -40,8 +40,7 @@ interface GameStore {
   duelPlayer: string | null;
   duelEnemy: string | null;
   run: RunState | null;
-  battle: BattleState | null;
-  difficulty: number;
+  combat: Combat | null;
   pending: Pending | null;
   outcome: Outcome | null;
 
@@ -54,9 +53,10 @@ interface GameStore {
   backFromSelect: () => void;
   enterFloor: () => void;
   abandonRun: () => void;
-  commitMove: (move: MoveId, blackFlash: boolean) => void;
+  act: (a: Action) => void;
   finishPlayback: () => void;
-  pickBoon: (id: string) => void;
+  pickCard: (p: CardPick) => void;
+  pickArtifact: (id: string | null) => void;
   rematch: () => void;
   toggleSetting: (k: "sound" | "haptics") => void;
 }
@@ -74,8 +74,7 @@ export const useGame = create<GameStore>((set, get) => ({
   duelPlayer: null,
   duelEnemy: null,
   run: null,
-  battle: null,
-  difficulty: DUEL_DIFFICULTY,
+  combat: null,
   pending: null,
   outcome: null,
 
@@ -83,6 +82,7 @@ export const useGame = create<GameStore>((set, get) => ({
     const save = loadSave();
     setSoundEnabled(save.settings.sound);
     setHapticsEnabled(save.settings.haptics);
+    writeSave(save); // migrates v1 saves to the v2 key
     set({ save, run: save.activeRun });
   },
 
@@ -90,7 +90,7 @@ export const useGame = create<GameStore>((set, get) => ({
 
   openTower: () => {
     const { run } = get();
-    if (run && run.status === "choosingBoon") return set({ mode: "tower", screen: "boon" });
+    if (run && run.status === "reward") return set({ mode: "tower", screen: "reward" });
     if (run && run.status === "fighting") return set({ mode: "tower", screen: "tower" });
     set({ mode: "tower", pickStep: "player", screen: "select" });
   },
@@ -122,91 +122,93 @@ export const useGame = create<GameStore>((set, get) => ({
   enterFloor: () => {
     const { run } = get();
     if (!run || run.status !== "fighting") return;
-    const difficulty = floorDifficulty(run.floor);
-    const battle = resumeBattle(run);
-    set({ battle, difficulty, pending: null, outcome: null, mode: "tower", screen: "battle" });
-    // reloaded after the deciding move: settle the fight right away
-    if (battle.winner !== null) {
-      set({ pending: { prev: battle, next: battle, events: [], playerMove: "guard" } });
+    const combat = resumeCombat(run);
+    set({ combat, pending: null, outcome: null, mode: "tower", screen: "battle" });
+    if (combat.winner !== null) {
+      // reloaded after the deciding action: settle the fight right away
+      set({ pending: { prev: combat, next: combat, events: [], action: ["e"] } });
       get().finishPlayback();
     }
   },
 
   abandonRun: () => {
-    const { save, battle } = get();
-    const bf = battle?.stats.blackFlashes[0] ?? 0;
-    set({ run: null, battle: null, pending: null, save: persist({ ...save, activeRun: null, losses: save.losses + 1, blackFlashes: save.blackFlashes + bf }), screen: "title" });
+    const { save, combat } = get();
+    const bf = combat?.stats.blackFlashes ?? 0;
+    set({
+      run: null, combat: null, pending: null, screen: "title",
+      save: persist({ ...save, activeRun: null, losses: save.losses + 1, blackFlashes: save.blackFlashes + bf }),
+    });
   },
 
   rematch: () => {
     const { duelPlayer, duelEnemy } = get();
     if (!duelPlayer || !duelEnemy) return;
-    const battle = createBattle({ playerId: duelPlayer, enemyId: duelEnemy, seed: randomSeed() });
-    set({
-      mode: "duel", battle: planEnemy(battle, DUEL_DIFFICULTY), difficulty: DUEL_DIFFICULTY,
-      pending: null, outcome: null, screen: "battle",
-    });
+    const combat = createCombat({ playerId: duelPlayer, enemyId: duelEnemy, seed: randomSeed(), deck: starterDeck(duelPlayer) });
+    set({ mode: "duel", combat, pending: null, outcome: null, screen: "battle" });
   },
 
-  commitMove: (move, blackFlash) => {
-    const { battle, pending, mode, run, save } = get();
-    if (!battle || pending || battle.winner !== null) return;
-    const { state, events } = resolveTurn(battle, move, { blackFlash });
+  act: (a) => {
+    const { combat, pending, mode, run, save } = get();
+    if (!combat || pending || combat.winner !== null) return;
+    let result;
+    try { result = applyAction(combat, a); } catch { return; }
     if (mode === "tower" && run) {
-      // persist the move before playback, so a reload mid-animation cannot undo it
-      const next = { ...run, battleLog: [...run.battleLog, [move, blackFlash] as [MoveId, boolean]] };
+      // persist before playback, so a reload mid-animation cannot undo the action
+      const next = { ...run, battleLog: [...run.battleLog, a] };
       set({ run: next, save: persist({ ...save, activeRun: next }) });
     }
-    set({ pending: { prev: battle, next: state, events, playerMove: move } });
+    set({ pending: { prev: combat, next: result.state, events: result.events, action: a } });
   },
 
   finishPlayback: () => {
-    const { pending, difficulty, mode, run, save } = get();
+    const { pending, mode, run, save } = get();
     if (!pending) return;
     const next = pending.next;
     if (next.winner === null) {
-      set({ battle: planEnemy(next, difficulty), pending: null });
+      set({ combat: next, pending: null });
       return;
     }
-    const player = next.fighters[0];
-    const enemy = next.fighters[1];
     const base: Outcome = {
-      mode, winner: next.winner, stats: next.stats, turns: next.turn - 1,
-      playerId: player.def.id, enemyId: enemy.def.id, newlyUnlocked: [],
+      mode, winner: next.winner, stats: next.stats, turns: next.turn,
+      playerId: next.player.def.id, enemyId: next.enemy.def.id, newlyUnlocked: [],
     };
     let s: SaveData = {
       ...save,
       wins: save.wins + (next.winner === 0 ? 1 : 0),
       losses: save.losses + (next.winner === 1 ? 1 : 0),
-      blackFlashes: save.blackFlashes + next.stats.blackFlashes[0],
+      blackFlashes: save.blackFlashes + next.stats.blackFlashes,
     };
-
     if (mode === "tower" && run) {
       if (next.winner === 0) {
-        const after = recordWin(run, player.hp);
+        const after = recordWin(run, next.player.hp);
         const newlyUnlocked = save.unlocked.includes(run.enemyId) ? [] : [run.enemyId];
         s = unlock({ ...s, bestFloor: Math.max(s.bestFloor, run.floor), activeRun: after.status === "won" ? null : after }, [run.enemyId]);
         set({
-          run: after.status === "won" ? null : after, battle: next, pending: null, save: persist(s), screen: "result",
+          run: after.status === "won" ? null : after, combat: next, pending: null, save: persist(s), screen: "result",
           outcome: { ...base, floor: run.floor, runStatus: after.status, newlyUnlocked },
         });
       } else {
-        const after = recordLoss(run);
-        s = { ...s, activeRun: null };
         set({
-          run: null, battle: next, pending: null, save: persist(s), screen: "result",
-          outcome: { ...base, floor: run.floor, runStatus: after.status },
+          run: null, combat: next, pending: null, save: persist({ ...s, activeRun: null }), screen: "result",
+          outcome: { ...base, floor: run.floor, runStatus: "lost" },
         });
       }
       return;
     }
-    set({ battle: next, pending: null, save: persist(s), screen: "result", outcome: base });
+    set({ combat: next, pending: null, save: persist(s), screen: "result", outcome: base });
   },
 
-  pickBoon: (id) => {
+  pickCard: (p) => {
     const { run, save } = get();
-    if (!run || run.status !== "choosingBoon") return;
-    const next = chooseBoon(run, id);
+    if (!run || run.status !== "reward") return;
+    const next = resolveCardReward(run, p);
+    set({ run: next, save: persist({ ...save, activeRun: next }), screen: next.status === "reward" ? "reward" : "tower" });
+  },
+
+  pickArtifact: (id) => {
+    const { run, save } = get();
+    if (!run || run.status !== "reward") return;
+    const next = resolveArtifactReward(run, id);
     set({ run: next, save: persist({ ...save, activeRun: next }), screen: "tower" });
   },
 

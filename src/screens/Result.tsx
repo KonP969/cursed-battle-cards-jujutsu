@@ -43,14 +43,14 @@ export default function Result() {
 
       <dl className="relative mt-6 grid grid-cols-4 gap-2 border-y border-bone/10 py-4 text-center">
         <Stat label="Tury" value={o.turns} />
-        <Stat label="Obrażenia" value={o.stats.damageDealt[0]} />
-        <Stat label="Max cios" value={o.stats.maxHit[0]} />
-        <Stat label="Black Flash" value={o.stats.blackFlashes[0]} />
+        <Stat label="Obrażenia" value={o.stats.damageDealt} />
+        <Stat label="Max cios" value={o.stats.maxHit} />
+        <Stat label="Karty" value={o.stats.cardsPlayed} />
       </dl>
 
       <div className="relative mt-auto grid gap-3 pt-6">
-        {o.mode === "tower" && o.runStatus === "choosingBoon" && <button className="btn-primary h-16 text-2xl" onClick={() => go("boon")}>Wybierz błogosławieństwo</button>}
-        {o.mode === "tower" && o.runStatus !== "choosingBoon" && <button className="btn-primary h-16 text-2xl" onClick={openTower}>Nowa wyprawa</button>}
+        {o.mode === "tower" && o.runStatus === "reward" && <button className="btn-primary h-16 text-2xl" onClick={() => go("reward")}>Odbierz nagrodę</button>}
+        {o.mode === "tower" && o.runStatus !== "reward" && <button className="btn-primary h-16 text-2xl" onClick={openTower}>Nowa wyprawa</button>}
         {o.mode === "duel" && <button className="btn-primary h-16 text-2xl" onClick={rematch}>Rewanż</button>}
         <button className="btn-ghost" onClick={() => go("title")}>Menu główne</button>
       </div>

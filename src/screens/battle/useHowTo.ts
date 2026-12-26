@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const KEY = "cbc.howto.v2";
+const KEY = "cbc.howto.v3";
 
 export function useHowTo() {
   const [open, setOpen] = useState(() => {
