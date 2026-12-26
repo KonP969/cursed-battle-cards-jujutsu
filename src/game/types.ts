@@ -1,10 +1,6 @@
 export type Side = 0 | 1; // 0 = player, 1 = enemy
 
-export type MoveId = "strike" | "technique" | "guard" | "focus" | "domain" | "ultimate" | "stunned";
-
-export type StatusKind = "bleed" | "burn" | "weaken";
-export type TechniqueEffect = StatusKind | "stun" | "pierce";
-
+export type TechniqueEffect = "bleed" | "burn" | "weaken" | "stun" | "pierce";
 export type Tier = "low" | "mid" | "high";
 
 export interface Kit {
@@ -34,81 +30,173 @@ export interface FighterDef {
   kit: Kit;
 }
 
-/** Run-long modifiers granted by Tower boons. All default to neutral values. */
-export interface Mods {
-  maxHpBonus: number;
-  strikeMult: number;
-  techMult: number;
-  techCostDelta: number;
-  startCe: number;
-  ceRegen: number;
-  riposteMult: number;
-  /** Extra Black Flash timing window, in ms (UI only). */
-  bfWindow: number;
-  /** Fraction of strike damage healed. */
-  lifesteal: number;
-  /** Reverse Cursed Technique: heal per turn while under 35% HP. */
-  rct: number;
+// ---------- cards ----------
+
+export type CardType = "attack" | "skill" | "power" | "special";
+export type CardRarity = "starter" | "common" | "signature" | "special";
+
+export interface Statuses {
+  /** Takes +50% damage. Turns. */
+  vulnerable: number;
+  /** Deals -25% damage. Turns. */
+  weak: number;
+  /** Takes N at round end, then N-1. */
+  bleed: number;
+  /** Takes 4 at round end. Turns. */
+  burn: number;
+  /** Nobara's nails, detonated by Rezonans. */
+  nails: number;
+  /** Flat bonus to every hit. Lasts the whole fight. */
+  strength: number;
+}
+export type StatusKey = keyof Statuses;
+
+export interface CardCtx {
+  readonly combat: Combat;
+  /** Hits the enemy `hits` times; returns total HP damage dealt. */
+  attack(base: number, o?: { hits?: number; pierce?: boolean }): number;
+  block(n: number): void;
+  ce(n: number): void;
+  draw(n: number): void;
+  debuff(key: StatusKey, n: number): void;
+  buff(key: StatusKey, n: number): void;
+  stun(): void;
+  summon(name: string, dmg: number, turns: number): void;
+  addCard(id: string): void;
+  heal(n: number): void;
+  openDomain(): void;
+  infinity(): void;
+  mark(color: "blue" | "red"): void;
+  stripBlock(): void;
 }
 
-export interface Status {
-  kind: StatusKind;
+export interface CardDef {
+  id: string;
+  name: string;
+  cost: number;
+  type: CardType;
+  rarity: CardRarity;
+  text: string;
+  /** Fighter id for signature cards. */
+  owner?: string;
+  exhaust?: boolean;
+  /** Played through the Black Flash timing ring. */
+  blackFlash?: boolean;
+  play(c: CardCtx): void;
+}
+
+export interface CardInst {
+  uid: number;
+  id: string;
+}
+
+// ---------- combat ----------
+
+export interface Summon {
+  name: string;
+  dmg: number;
   turns: number;
 }
 
-export interface FighterState {
+export type IntentKind = "attack" | "heavy" | "defend" | "debuff" | "domain" | "stunned";
+
+export interface Intent {
+  kind: IntentKind;
+  label: string;
+  damage: number;
+  hits: number;
+  block: number;
+  strength: number;
+  apply: { key: StatusKey; n: number }[];
+  pierce: boolean;
+  stunPlayer: boolean;
+}
+
+export interface PlayerState {
+  def: FighterDef;
+  hp: number;
+  maxHp: number;
+  block: number;
+  st: Statuses;
+  ap: number;
+  apMax: number;
+  ce: number;
+  hand: CardInst[];
+  draw: CardInst[];
+  discard: CardInst[];
+  exhausted: CardInst[];
+  summons: Summon[];
+  domainTurns: number;
+  specialGranted: boolean;
+  marks: { blue: boolean; red: boolean };
+  bfStreak: number;
+  infinity: boolean;
+  /** Loses 1 AP next turn. */
+  stunned: boolean;
+  artifacts: string[];
+  cardsThisTurn: number;
+  handSize: number;
+}
+
+export interface EnemyState {
   def: FighterDef;
   power: number;
   defense: number;
   speed: number;
-  maxHp: number;
   hp: number;
-  ce: number;
-  statuses: Status[];
-  stunned: boolean;
-  stunImmune: boolean;
-  domainUsed: boolean;
+  maxHp: number;
+  block: number;
+  st: Statuses;
+  intent: Intent;
   domainTurns: number;
-  ultimateUsed: boolean;
-  mods: Mods;
+  domainUsed: boolean;
+  stunImmune: boolean;
+  actions: number;
+  lastKind: IntentKind | null;
+  boss: boolean;
 }
 
-export interface BattleState {
-  seed: number;
-  turn: number;
-  fighters: [FighterState, FighterState];
-  /** The enemy's declared move for the current turn (honest intent). */
-  intent: MoveId | null;
-  winner: Side | null;
-  /** Running totals for the results screen. */
-  stats: BattleStats;
-}
-
-export interface BattleStats {
-  damageDealt: [number, number];
-  maxHit: [number, number];
-  blackFlashes: [number, number];
+export interface CombatStats {
+  damageDealt: number;
+  damageTaken: number;
+  maxHit: number;
+  blackFlashes: number;
+  cardsPlayed: number;
   domainClash: boolean;
 }
 
-export type DamageSource =
-  | "strike" | "technique" | "ultimate" | "domain" | "riposte" | "bleed" | "burn" | "domainTick";
+export interface Combat {
+  seed: number;
+  turn: number;
+  uid: number;
+  player: PlayerState;
+  enemy: EnemyState;
+  winner: Side | null;
+  stats: CombatStats;
+}
 
-export type TurnEvent =
-  | { kind: "move"; side: Side; move: MoveId; label: string }
-  | { kind: "damage"; target: Side; amount: number; source: DamageSource; blackFlash?: boolean; sureHit?: boolean; guarded?: boolean }
-  | { kind: "dodge"; side: Side }
-  | { kind: "riposte"; side: Side }
-  | { kind: "focus"; side: Side; gained: number; interrupted: boolean }
-  | { kind: "status"; target: Side; status: StatusKind | "stun" }
+export type CombatEvent =
+  | { kind: "card"; id: string; name: string; blackFlash?: boolean }
+  | { kind: "damage"; target: Side; amount: number; blocked: number; source: string; blackFlash?: boolean }
+  | { kind: "block"; side: Side; amount: number }
+  | { kind: "status"; target: Side; key: StatusKey | "stun" | "infinity"; n: number }
+  | { kind: "energy"; amount: number }
+  | { kind: "draw"; n: number }
+  | { kind: "addCard"; id: string; name: string }
+  | { kind: "summon"; name: string }
+  | { kind: "enemyAct"; intent: IntentKind; label: string }
   | { kind: "domainOpen"; side: Side; name: string }
-  | { kind: "domainClash"; winner: Side; loser: Side }
+  | { kind: "domainClash"; winner: Side }
   | { kind: "domainEnd"; side: Side }
-  | { kind: "stunned"; side: Side }
   | { kind: "heal"; side: Side; amount: number }
+  | { kind: "nullified" }
+  | { kind: "turn"; turn: number }
   | { kind: "ko"; side: Side };
 
-export interface TurnResult {
-  state: BattleState;
-  events: TurnEvent[];
+export interface StepResult {
+  state: Combat;
+  events: CombatEvent[];
 }
+
+/** One recorded player action, replayable through the deterministic engine. */
+export type Action = ["p", number, boolean] | ["e"];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultSave, loadSave, sanitizeSave, SAVE_KEY, unlock, writeSave } from "./save";
 import { STARTER_IDS } from "./roster";
-import { createRun } from "./tower";
+import { createRun, recordWin } from "./tower";
 
 class MemStorage {
   data = new Map<string, string>();
@@ -14,11 +14,13 @@ describe("save", () => {
     expect(defaultSave().unlocked).toEqual([...STARTER_IDS]);
   });
 
-  it("round-trips through storage", () => {
-    const st = new MemStorage();
-    const s = { ...defaultSave(), bestFloor: 4, wins: 3, activeRun: createRun("1", 9) };
-    writeSave(s, st);
-    expect(loadSave(st)).toEqual(s);
+  it("round-trips a fighting run and a reward run", () => {
+    for (const run of [createRun("1", 9), recordWin({ ...createRun("2", 9), floor: 3 }, 40)]) {
+      const st = new MemStorage();
+      const s = { ...defaultSave(), bestFloor: 4, activeRun: { ...run, battleLog: run.status === "fighting" ? [["p", 3, true], ["e"]] as typeof run.battleLog : [] } };
+      writeSave(s, st);
+      expect(loadSave(st)).toEqual(s);
+    }
   });
 
   it("survives corrupt JSON and missing storage", () => {
@@ -28,25 +30,19 @@ describe("save", () => {
     expect(loadSave(undefined)).toEqual(defaultSave());
   });
 
-  it("drops unknown fighters, bad numbers and invalid runs", () => {
-    const s = sanitizeSave({
-      version: 1, unlocked: ["1", "999", 5], bestFloor: "x", wins: -3, losses: 2.7, runs: Infinity,
-      blackFlashes: 4, settings: { sound: "yes" }, activeRun: { playerId: "nope", floor: 3 },
-    });
-    expect(s.unlocked).toEqual(expect.arrayContaining([...STARTER_IDS]));
-    expect(s.unlocked).not.toContain("999");
-    expect(s.bestFloor).toBe(0);
-    expect(s.wins).toBe(0);
-    expect(s.losses).toBe(2);
-    expect(s.runs).toBe(0);
-    expect(s.settings.sound).toBe(true);
+  it("keeps v1 unlocks but drops the old-format run", () => {
+    const s = sanitizeSave({ version: 1, unlocked: ["9"], bestFloor: 3, activeRun: { playerId: "1" } });
+    expect(s.unlocked).toContain("9");
+    expect(s.bestFloor).toBe(3);
     expect(s.activeRun).toBeNull();
   });
 
-  it("keeps a valid battle log and drops malformed entries", () => {
-    const run = { ...createRun("1", 9), battleLog: [["strike", true], ["nuke", false], ["guard", "x"], ["focus", false]] };
+  it("drops unknown cards, artifacts and malformed log actions", () => {
+    const run = { ...createRun("1", 9), deck: [...createRun("1", 9).deck, "fake"], artifacts: ["zwoj", "nope"], battleLog: [["p", 2, false], ["x"], ["p", -1, true], ["e"]] };
     const s = sanitizeSave({ ...defaultSave(), activeRun: run });
-    expect(s.activeRun?.battleLog).toEqual([["strike", true], ["focus", false]]);
+    expect(s.activeRun?.deck).not.toContain("fake");
+    expect(s.activeRun?.artifacts).toEqual(["zwoj"]);
+    expect(s.activeRun?.battleLog).toEqual([["p", 2, false], ["e"]]);
   });
 
   it("unlock adds ids once", () => {

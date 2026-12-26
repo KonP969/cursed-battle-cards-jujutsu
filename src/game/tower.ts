@@ -1,54 +1,36 @@
-import { planEnemy } from "./ai";
-import { createBattle, DEFAULT_MODS, legalMoves, resolveTurn } from "./engine";
+import { ARTIFACTS } from "./artifacts";
+import { rewardPool, starterDeck } from "./cards";
+import { createCombat, playerMaxHp, replay } from "./combat";
 import { Rng } from "./rng";
 import { getFighter, ROSTER } from "./roster";
-import type { BattleState, Mods, MoveId, Tier } from "./types";
+import type { Action, Combat, Tier } from "./types";
 
 export const FLOORS = 10;
-export const WIN_HEAL = 0.65;
+export const WIN_HEAL = 0.25;
 
-export interface Boon {
-  id: string;
-  name: string;
-  desc: string;
-  stackable: boolean;
-  mods?: (m: Mods) => Mods;
-  /** Instant heal as a fraction of max HP. */
-  heal?: number;
+export type RunStatus = "fighting" | "reward" | "won" | "lost";
+
+export interface RewardOffer {
+  cards: string[];
+  /** Artifact choice after elite and boss floors. */
+  artifacts: string[] | null;
+  /** Card step resolved (picked, removed or skipped). */
+  cardDone: boolean;
 }
-
-export const BOONS: readonly Boon[] = [
-  { id: "iron-body", name: "Żelazne Ciało", desc: "+15 maks. HP (i leczy 15).", stackable: true, mods: (m) => ({ ...m, maxHpBonus: m.maxHpBonus + 15 }), heal: 0 },
-  { id: "heavy-fist", name: "Ciężka Pięść", desc: "Ciosy zadają +20% obrażeń.", stackable: false, mods: (m) => ({ ...m, strikeMult: m.strikeMult * 1.2 }) },
-  { id: "refined", name: "Szlifowana Technika", desc: "Technika zadaje +20% obrażeń.", stackable: false, mods: (m) => ({ ...m, techMult: m.techMult * 1.2 }) },
-  { id: "flow", name: "Oszczędny Przepływ", desc: "Technika kosztuje 10 energii mniej.", stackable: false, mods: (m) => ({ ...m, techCostDelta: m.techCostDelta - 10 }) },
-  { id: "reservoir", name: "Rezerwuar", desc: "Zaczynasz walkę z +25 energii.", stackable: false, mods: (m) => ({ ...m, startCe: m.startCe + 25 }) },
-  { id: "regen", name: "Krążenie Energii", desc: "+5 energii co turę.", stackable: false, mods: (m) => ({ ...m, ceRegen: m.ceRegen + 5 }) },
-  { id: "counter", name: "Postawa Riposty", desc: "Riposta z bloku zadaje x1.8.", stackable: false, mods: (m) => ({ ...m, riposteMult: m.riposteMult * 1.8 }) },
-  { id: "bf-sense", name: "Zmysł Czarnego Błysku", desc: "Szersze okno Black Flash.", stackable: false, mods: (m) => ({ ...m, bfWindow: m.bfWindow + 70 }) },
-  { id: "devour", name: "Pożeracz Klątw", desc: "Ciosy leczą 25% zadanych obrażeń.", stackable: false, mods: (m) => ({ ...m, lifesteal: m.lifesteal + 0.25 }) },
-  { id: "rct", name: "Odwrócona Technika", desc: "Poniżej 35% HP leczysz 8 co turę.", stackable: false, mods: (m) => ({ ...m, rct: m.rct + 8 }) },
-  { id: "second-wind", name: "Drugi Oddech", desc: "Natychmiast leczy 50% HP.", stackable: true, heal: 0.5 },
-];
-
-const boonById = new Map(BOONS.map((b) => [b.id, b]));
-export const isBoonId = (id: unknown): id is string => typeof id === "string" && boonById.has(id);
-
-export type RunStatus = "fighting" | "choosingBoon" | "won" | "lost";
 
 export interface RunState {
   seed: number;
   playerId: string;
   floor: number;
   hp: number;
-  mods: Mods;
-  boons: string[];
+  deck: string[];
+  artifacts: string[];
   enemyId: string;
   defeated: string[];
   status: RunStatus;
-  boonOffer: string[] | null;
-  /** Player moves of the floor in progress. The engine is deterministic, so a reload replays them exactly. */
-  battleLog: [MoveId, boolean][];
+  reward: RewardOffer | null;
+  /** Actions of the floor in progress. The engine is deterministic, so a reload replays them exactly. */
+  battleLog: Action[];
 }
 
 const BOSS_MID = ["13", "12"];
@@ -62,10 +44,9 @@ function floorTiers(floor: number): Tier[] {
   return ["high"];
 }
 
-// The final boss is strong on base stats alone; scaling it as well made floor 10 a wall (~2-14% for a good player).
-export const enemyScale = (floor: number) => (floor >= FLOORS ? 1 : 0.94 + 0.02 * (floor - 1));
-export const floorDifficulty = (floor: number) => 0.3 + (0.5 * (floor - 1)) / (FLOORS - 1);
+export const enemyScale = (floor: number) => 0.9 + 0.035 * (floor - 1);
 export const isBossFloor = (floor: number) => floor === 5 || floor === FLOORS;
+export const isEliteFloor = (floor: number) => floor === 3 || floor === 7;
 
 export function enemyForFloor(playerId: string, floor: number, seed: number, used: readonly string[]): string {
   if (floor >= FLOORS) return playerId === FINAL_BOSS ? FINAL_BOSS_ALT : FINAL_BOSS;
@@ -82,82 +63,92 @@ export function enemyForFloor(playerId: string, floor: number, seed: number, use
   return rng.pick(pool).id;
 }
 
-export const playerMaxHp = (run: Pick<RunState, "playerId" | "mods">) =>
-  100 + Math.round(getFighter(run.playerId).defense / 2) + run.mods.maxHpBonus;
+export const runMaxHp = (run: Pick<RunState, "playerId" | "artifacts">) => playerMaxHp(run.playerId, run.artifacts);
 
 export function createRun(playerId: string, seed: number): RunState {
   getFighter(playerId);
-  const mods = { ...DEFAULT_MODS };
   const run: RunState = {
-    seed, playerId, floor: 1, hp: 0, mods, boons: [], enemyId: enemyForFloor(playerId, 1, seed, []),
-    defeated: [], status: "fighting", boonOffer: null, battleLog: [],
+    seed, playerId, floor: 1, hp: 0, deck: starterDeck(playerId), artifacts: [],
+    enemyId: enemyForFloor(playerId, 1, seed, []), defeated: [], status: "fighting", reward: null, battleLog: [],
   };
-  run.hp = playerMaxHp(run);
+  run.hp = runMaxHp(run);
   return run;
 }
 
-export function battleForFloor(run: RunState): BattleState {
-  return createBattle({
+export function combatForFloor(run: RunState): Combat {
+  return createCombat({
     playerId: run.playerId,
     enemyId: run.enemyId,
     seed: (run.seed + run.floor * 7919) | 0,
-    playerMods: run.mods,
+    deck: run.deck,
+    artifacts: run.artifacts,
     playerHp: run.hp,
     enemyScale: enemyScale(run.floor),
+    boss: isBossFloor(run.floor),
   });
 }
 
-export function boonChoices(run: RunState): string[] {
+/** Rebuilds the floor's combat from the saved action log, so a refresh cannot undo or reroll a fight. */
+export const resumeCombat = (run: RunState): Combat => replay(combatForFloor(run), run.battleLog);
+
+export function cardChoices(run: RunState): string[] {
   const rng = new Rng((run.seed ^ (run.floor * 0x85ebca6b)) | 0);
-  const pool = BOONS.filter((b) => b.stackable || !run.boons.includes(b.id)).map((b) => b.id);
-  return rng.shuffle(pool).slice(0, 3);
+  const out: string[] = [];
+  for (const id of rng.shuffle(rewardPool(run.playerId))) {
+    if (!out.includes(id)) out.push(id);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+export function artifactChoices(run: RunState): string[] {
+  const rng = new Rng((run.seed ^ (run.floor * 0x27d4eb2d)) | 0);
+  return rng.shuffle(ARTIFACTS.filter((a) => !run.artifacts.includes(a.id)).map((a) => a.id)).slice(0, 3);
 }
 
 export function recordWin(run: RunState, hpLeft: number): RunState {
-  const max = playerMaxHp(run);
-  // rest before a boss floor is a full heal
-  const healed = isBossFloor(run.floor + 1) ? max : Math.max(1, hpLeft) + Math.round(max * WIN_HEAL);
-  const hp = Math.min(max, healed);
+  const max = runMaxHp(run);
   const defeated = run.defeated.includes(run.enemyId) ? run.defeated : [...run.defeated, run.enemyId];
-  if (run.floor >= FLOORS) return { ...run, hp, defeated, status: "won", boonOffer: null, battleLog: [] };
-  const next = { ...run, hp, defeated, status: "choosingBoon" as const, battleLog: [] };
-  return { ...next, boonOffer: boonChoices(next) };
+  let hp = Math.max(1, hpLeft) + Math.round(max * WIN_HEAL) + (run.artifacts.includes("umowa") ? 12 : 0);
+  if (isBossFloor(run.floor + 1)) hp = max; // rest before a boss
+  hp = Math.min(max, hp);
+  if (run.floor >= FLOORS) return { ...run, hp, defeated, status: "won", reward: null, battleLog: [] };
+  const next: RunState = { ...run, hp, defeated, status: "reward", battleLog: [] };
+  const withArtifacts = isEliteFloor(run.floor) || isBossFloor(run.floor);
+  next.reward = { cards: cardChoices(next), artifacts: withArtifacts ? artifactChoices(next) : null, cardDone: false };
+  return next;
 }
 
-export function chooseBoon(run: RunState, boonId: string): RunState {
-  if (run.status !== "choosingBoon" || !run.boonOffer?.includes(boonId)) throw new Error(`Boon not offered: ${boonId}`);
-  const boon = boonById.get(boonId)!;
-  const mods = boon.mods ? boon.mods(run.mods) : run.mods;
-  const withMods = { ...run, mods };
-  const max = playerMaxHp(withMods);
-  let hp = run.hp + (mods.maxHpBonus - run.mods.maxHpBonus);
-  if (boon.heal) hp += Math.round(max * boon.heal);
+export type CardPick = { kind: "take"; id: string } | { kind: "remove"; index: number } | { kind: "skip" };
+
+export function resolveCardReward(run: RunState, pick: CardPick): RunState {
+  if (run.status !== "reward" || !run.reward || run.reward.cardDone) throw new Error("No card reward pending");
+  let deck = run.deck;
+  if (pick.kind === "take") {
+    if (!run.reward.cards.includes(pick.id)) throw new Error(`Card not offered: ${pick.id}`);
+    deck = [...deck, pick.id];
+  } else if (pick.kind === "remove") {
+    if (pick.index < 0 || pick.index >= deck.length || deck.length <= 6) throw new Error("Cannot remove that card");
+    deck = deck.filter((_, i) => i !== pick.index);
+  }
+  const next = { ...run, deck, reward: { ...run.reward, cardDone: true } };
+  return next.reward.artifacts ? next : advance(next);
+}
+
+export function resolveArtifactReward(run: RunState, id: string | null): RunState {
+  if (run.status !== "reward" || !run.reward?.cardDone || !run.reward.artifacts) throw new Error("No artifact reward pending");
+  if (id !== null && !run.reward.artifacts.includes(id)) throw new Error(`Artifact not offered: ${id}`);
+  const artifacts = id ? [...run.artifacts, id] : run.artifacts;
+  const bonus = id === "amulet" ? 15 : 0;
+  return advance({ ...run, artifacts, hp: run.hp + bonus });
+}
+
+function advance(run: RunState): RunState {
   const floor = run.floor + 1;
   return {
-    ...withMods,
-    hp: Math.min(max, hp),
-    boons: [...run.boons, boonId],
-    floor,
+    ...run, floor, hp: Math.min(runMaxHp(run), run.hp), status: "fighting", reward: null, battleLog: [],
     enemyId: enemyForFloor(run.playerId, floor, run.seed, run.defeated),
-    status: "fighting",
-    boonOffer: null,
-    battleLog: [],
   };
 }
 
-export const recordLoss = (run: RunState): RunState => ({ ...run, status: "lost", boonOffer: null, battleLog: [] });
-
-/**
- * Rebuilds the floor's battle by replaying the saved move log. A refresh can neither reset a losing
- * fight nor reroll it. Invalid logs (tampered or from an older build) are cut at the first bad move.
- */
-export function resumeBattle(run: RunState): BattleState {
-  const difficulty = floorDifficulty(run.floor);
-  let s = planEnemy(battleForFloor(run), difficulty);
-  for (const [move, bf] of run.battleLog) {
-    if (s.winner !== null || !legalMoves(s, 0).includes(move)) break;
-    s = resolveTurn(s, move, { blackFlash: bf }).state;
-    if (s.winner === null) s = planEnemy(s, difficulty);
-  }
-  return s;
-}
+export const recordLoss = (run: RunState): RunState => ({ ...run, status: "lost", reward: null, battleLog: [] });

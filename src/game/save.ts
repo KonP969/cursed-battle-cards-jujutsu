@@ -1,11 +1,10 @@
-import { DEFAULT_MODS } from "./engine";
+import { isArtifactId } from "./artifacts";
+import { isCardId } from "./cards";
 import { isFighterId, STARTER_IDS } from "./roster";
-import { FLOORS, isBoonId, type RunState } from "./tower";
-import type { Mods, MoveId } from "./types";
+import { FLOORS, type RunState } from "./tower";
+import type { Action } from "./types";
 
-const MOVES: ReadonlySet<unknown> = new Set<MoveId>(["strike", "technique", "guard", "focus", "domain", "ultimate", "stunned"]);
-
-export const SAVE_KEY = "cbc.save.v1";
+export const SAVE_KEY = "cbc.save.v2";
 
 export interface Settings {
   sound: boolean;
@@ -13,7 +12,7 @@ export interface Settings {
 }
 
 export interface SaveData {
-  version: 1;
+  version: 2;
   unlocked: string[];
   bestFloor: number;
   runs: number;
@@ -30,7 +29,7 @@ interface StorageLike {
 }
 
 export const defaultSave = (): SaveData => ({
-  version: 1, unlocked: [...STARTER_IDS], bestFloor: 0, runs: 0, wins: 0, losses: 0, blackFlashes: 0,
+  version: 2, unlocked: [...STARTER_IDS], bestFloor: 0, runs: 0, wins: 0, losses: 0, blackFlashes: 0,
   settings: { sound: true, haptics: true }, activeRun: null,
 });
 
@@ -38,13 +37,12 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const count = (v: unknown, max = 1e9) =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0;
 const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d);
-const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
 
-function sanitizeMods(v: unknown): Mods {
-  const m = isObj(v) ? v : {};
-  const out = { ...DEFAULT_MODS };
-  (Object.keys(DEFAULT_MODS) as (keyof Mods)[]).forEach((k) => { out[k] = num(m[k], DEFAULT_MODS[k]); });
-  return out;
+function sanitizeAction(a: unknown): Action | null {
+  if (!Array.isArray(a)) return null;
+  if (a.length === 1 && a[0] === "e") return ["e"];
+  if (a.length === 3 && a[0] === "p" && Number.isInteger(a[1]) && (a[1] as number) > 0 && typeof a[2] === "boolean") return ["p", a[1] as number, a[2]];
+  return null;
 }
 
 function sanitizeRun(v: unknown): RunState | null {
@@ -53,39 +51,45 @@ function sanitizeRun(v: unknown): RunState | null {
   const floor = count(v.floor, FLOORS);
   if (floor < 1) return null;
   const status = v.status;
-  if (status !== "fighting" && status !== "choosingBoon") return null;
-  const boons = Array.isArray(v.boons) ? v.boons.filter(isBoonId) : [];
-  const offer = Array.isArray(v.boonOffer) ? v.boonOffer.filter(isBoonId) : null;
-  if (status === "choosingBoon" && (!offer || offer.length === 0)) return null;
+  if (status !== "fighting" && status !== "reward") return null;
+  const deck = Array.isArray(v.deck) ? v.deck.filter(isCardId).slice(0, 60) : [];
+  if (deck.length < 5) return null;
   const hp = count(v.hp, 1000);
   if (hp < 1) return null;
+  let reward: RunState["reward"] = null;
+  if (status === "reward") {
+    const r = isObj(v.reward) ? v.reward : null;
+    const cards = r && Array.isArray(r.cards) ? r.cards.filter(isCardId) : [];
+    const artifacts = r && Array.isArray(r.artifacts) ? r.artifacts.filter(isArtifactId) : null;
+    if (!r || cards.length === 0) return null;
+    reward = { cards, artifacts: artifacts && artifacts.length ? artifacts : null, cardDone: bool(r.cardDone, false) };
+    if (reward.cardDone && !reward.artifacts) return null;
+  }
+  const log = status === "fighting" && Array.isArray(v.battleLog)
+    ? v.battleLog.slice(0, 400).map(sanitizeAction).filter((a): a is Action => a !== null)
+    : [];
   return {
-    seed: num(v.seed, 1) | 0,
+    seed: typeof v.seed === "number" && Number.isFinite(v.seed) ? v.seed | 0 : 1,
     playerId: v.playerId,
     floor,
     hp,
-    mods: sanitizeMods(v.mods),
-    boons,
+    deck,
+    artifacts: Array.from(new Set(Array.isArray(v.artifacts) ? v.artifacts.filter(isArtifactId) : [])),
     enemyId: v.enemyId,
     defeated: Array.isArray(v.defeated) ? v.defeated.filter(isFighterId) : [],
     status,
-    boonOffer: status === "choosingBoon" ? offer : null,
-    battleLog: status === "fighting" && Array.isArray(v.battleLog)
-      ? v.battleLog
-        .filter((e): e is [MoveId, boolean] => Array.isArray(e) && MOVES.has(e[0]) && typeof e[1] === "boolean")
-        .slice(0, 40)
-        .map(([m, b]) => [m, b] as [MoveId, boolean])
-      : [],
+    reward,
+    battleLog: log,
   };
 }
 
 export function sanitizeSave(raw: unknown): SaveData {
   const d = defaultSave();
-  if (!isObj(raw) || raw.version !== 1) return d;
+  if (!isObj(raw) || (raw.version !== 1 && raw.version !== 2)) return d;
   const unlocked = Array.from(new Set([...STARTER_IDS, ...(Array.isArray(raw.unlocked) ? raw.unlocked.filter(isFighterId) : [])]));
   const settings = isObj(raw.settings) ? raw.settings : {};
   return {
-    version: 1,
+    version: 2,
     unlocked,
     bestFloor: count(raw.bestFloor, FLOORS),
     runs: count(raw.runs),
@@ -93,7 +97,8 @@ export function sanitizeSave(raw: unknown): SaveData {
     losses: count(raw.losses),
     blackFlashes: count(raw.blackFlashes),
     settings: { sound: bool(settings.sound, d.settings.sound), haptics: bool(settings.haptics, d.settings.haptics) },
-    activeRun: sanitizeRun(raw.activeRun),
+    // v1 runs belong to the old duel system and cannot be resumed
+    activeRun: raw.version === 2 ? sanitizeRun(raw.activeRun) : null,
   };
 }
 
@@ -105,10 +110,12 @@ const defaultStorage = (): StorageLike | undefined => {
   }
 };
 
+const LEGACY_KEY = "cbc.save.v1";
+
 export function loadSave(storage: StorageLike | undefined = defaultStorage()): SaveData {
   if (!storage) return defaultSave();
   try {
-    const raw = storage.getItem(SAVE_KEY);
+    const raw = storage.getItem(SAVE_KEY) ?? storage.getItem(LEGACY_KEY);
     return raw ? sanitizeSave(JSON.parse(raw)) : defaultSave();
   } catch {
     return defaultSave();
