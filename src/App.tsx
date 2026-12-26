@@ -1,27 +1,27 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+import { useEffect } from "react";
+import { useGame } from "./store/game";
+import Title from "./screens/Title";
+import Select from "./screens/Select";
+import Tower from "./screens/Tower";
+import Reward from "./screens/Reward";
+import Result from "./screens/Result";
+import BattleScreen from "./screens/battle/BattleScreen";
 
-const queryClient = new QueryClient();
+export default function App() {
+  const screen = useGame((s) => s.screen);
+  const init = useGame((s) => s.init);
+  const hasBattle = useGame((s) => s.combat !== null);
+  const pickStep = useGame((s) => s.pickStep);
+  useEffect(() => { init(); }, [init]);
+  useEffect(() => { window.scrollTo(0, 0); }, [screen]);
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
-export default App;
+  switch (screen) {
+    case "title": return <Title />;
+    case "select": return <Select key={pickStep} />;
+    case "collection": return <Select view />;
+    case "tower": return <Tower />;
+    case "reward": return <Reward />;
+    case "result": return <Result />;
+    case "battle": return hasBattle ? <BattleScreen /> : <Title />;
+  }
+}
